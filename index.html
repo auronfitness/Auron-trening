@@ -378,7 +378,7 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a!=='delsess'&&armed){armed=null;const d=document.querySelector('[data-a=delsess]');if(d)d.textContent='Obriši ovaj trening'}
  if(a==='home')return go({v:mode==='login'?'login':'home'});
- if(a==='login'){const pr=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithPopup(pr).catch(e=>{if(e&&/popup/.test(e.code||''))firebase.auth().signInWithRedirect(pr);else{const m=document.getElementById('lmsg');if(m)m.textContent='Prijava nije uspjela: '+(e&&e.code||'')}});return}
+ if(a==='login'){const pr=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithPopup(pr).catch(e=>{const c=(e&&e.code)||'',m=document.getElementById('lmsg');if(!m)return;m.textContent=/unauthorized-domain/.test(c)?'Domena još nije dopuštena u Firebaseu (Authentication → Settings → Authorized domains).':/popup-blocked|operation-not-supported|web-storage/.test(c)?'Ovaj preglednik ne dopušta prijavu. Otvori stranicu u Safariju ili Chromeu.':/popup-closed|cancelled-popup/.test(c)?'':'Prijava nije uspjela: '+c});return}
  if(a==='logout'){firebase.auth().signOut();for(const k in subs){subs[k]();delete subs[k]}ready=false;return}
  if(a==='copylink'){const i=document.getElementById('klink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{b.textContent='Kopirano ✓'},()=>{try{document.execCommand('copy');b.textContent='Kopirano ✓'}catch(e){}});return}
  if(a==='trainer'){solo=null;try{localStorage.removeItem('trening-solo')}catch(e){}return render()}
