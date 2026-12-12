@@ -231,7 +231,7 @@ function chips(){
 }
 function renderLogin(){
  head('Auron Trening','Prijava trenera');barwrap.innerHTML='';
- app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px;font-size:26px">Prijavi se</h2><p class="muted" style="margin:0 0 14px">Prijavom se tvoji klijenti i treninzi spremaju u oblak i vidiš ih na svakom uređaju. Treninge online klijenata vidiš čim ih upišu.</p><button class="btn wide" data-a="login">Prijava s Google računom</button><p id="lmsg" class="muted" style="font-size:14px;margin:10px 0 0"></p></div>`;
+ app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px;font-size:26px">Prijavi se</h2><p class="muted" style="margin:0 0 14px">Prijavom se tvoji klijenti i treninzi spremaju u oblak i vidiš ih na svakom uređaju. Treninge online klijenata vidiš čim ih upišu.</p><label for="lem">Email</label><div class="field"><input id="lem" type="email" autocomplete="username" inputmode="email"></div><label for="lpw">Lozinka (najmanje 6 znakova)</label><div class="field"><input id="lpw" type="password" autocomplete="current-password"></div><div class="btns" style="margin-top:14px"><button class="btn" data-a="login">Prijava</button><button class="btn ghost" data-a="signup">Prvi put? Napravi račun</button></div><p id="lmsg" class="muted" style="font-size:14px;margin:10px 0 0"></p></div>`;
 }
 function renderBad(){
  head('Auron Trening','');barwrap.innerHTML='';
@@ -378,7 +378,7 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a!=='delsess'&&armed){armed=null;const d=document.querySelector('[data-a=delsess]');if(d)d.textContent='Obriši ovaj trening'}
  if(a==='home')return go({v:mode==='login'?'login':'home'});
- if(a==='login'){const pr=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithPopup(pr).catch(e=>{const c=(e&&e.code)||'',m=document.getElementById('lmsg');if(!m)return;m.textContent=/unauthorized-domain/.test(c)?'Domena još nije dopuštena u Firebaseu (Authentication → Settings → Authorized domains).':/popup-blocked|operation-not-supported|web-storage/.test(c)?'Ovaj preglednik ne dopušta prijavu. Otvori stranicu u Safariju ili Chromeu.':/popup-closed|cancelled-popup/.test(c)?'':'Prijava nije uspjela: '+c});return}
+ if(a==='login'||a==='signup'){const em=document.getElementById('lem').value.trim(),pw=document.getElementById('lpw').value,m=document.getElementById('lmsg');if(!em||pw.length<6){m.textContent='Upiši email i lozinku od najmanje 6 znakova.';return}m.textContent='Prijavljujem…';const au=firebase.auth();(a==='login'?au.signInWithEmailAndPassword(em,pw):au.createUserWithEmailAndPassword(em,pw)).catch(e=>{const c=(e&&e.code)||'';m.textContent=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Pogrešan email ili lozinka. Ako još nemaš račun, klikni „Napravi račun”.':/email-already-in-use/.test(c)?'Taj email već ima račun — klikni „Prijava”.':/operation-not-allowed/.test(c)?'U Firebaseu još nije uključena prijava emailom (Authentication → Sign-in method → Email/Password).':/weak-password/.test(c)?'Lozinka je preslaba (najmanje 6 znakova).':/invalid-email/.test(c)?'Email nije ispravan.':/network/.test(c)?'Nema interneta.':'Prijava nije uspjela: '+c});return}
  if(a==='logout'){firebase.auth().signOut();for(const k in subs){subs[k]();delete subs[k]}ready=false;return}
  if(a==='copylink'){const i=document.getElementById('klink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{b.textContent='Kopirano ✓'},()=>{try{document.execCommand('copy');b.textContent='Kopirano ✓'}catch(e){}});return}
  if(a==='trainer'){solo=null;try{localStorage.removeItem('trening-solo')}catch(e){}return render()}
@@ -418,7 +418,7 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('change',async ev=>{if(ev.target.id!=='imp')return;const f=ev.target.files[0];if(!f)return;const m=document.getElementById('impmsg');try{const o=JSON.parse(await f.text());if(!o||o.app!=='auron-trening'||typeof o.sess!=='object')throw 0;const n=Object.keys(o.sess).filter(k=>!sess[k]).length;Object.assign(sess,o.sess);if(o.cfg&&o.cfg.clients){ensureCfg();for(const k of o.cfg.clients)if(!cfg.clients.find(x=>x.id===k.id))cfg.clients.push(k)}lsSave();render();const mm=document.getElementById('impmsg');if(mm)mm.textContent='Vraćeno: '+n+' novih treninga.'}catch(e){m.textContent='Ova datoteka nije kopija iz Auron Treninga.'}});
 document.addEventListener('focusin',ev=>{const t=ev.target;if(t.matches&&t.matches('.step input'))setTimeout(()=>{try{t.select()}catch(e){}},0)});
-document.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const t=ev.target;if(t.id==='rn')document.querySelector('[data-a=savren]').click();if(t.id==='ncn')document.querySelector('[data-a=addcl]').click();if(t.id==='nx')document.querySelector('[data-a=addex]').click();if(t.matches&&t.matches('.step input'))t.blur()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const t=ev.target;if(t.id==='lpw')document.querySelector('[data-a=login]').click();if(t.id==='rn')document.querySelector('[data-a=savren]').click();if(t.id==='ncn')document.querySelector('[data-a=addcl]').click();if(t.id==='nx')document.querySelector('[data-a=addex]').click();if(t.matches&&t.matches('.step input'))t.blur()}});
 render();
 }
 </script>
