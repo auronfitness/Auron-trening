@@ -114,6 +114,7 @@ input[type=date]{min-height:44px;border-radius:10px;border:0;padding:0 10px;font
 <header><div class="logo"><img src="logo.png" alt="AURON — Power and recover"></div><div class="row"><h1 id="ttl">Auron Trening</h1></div><div class="sub" id="sub">Učitavanje…</div></header>
 <main id="app"><p class="empty">Učitavanje…</p></main>
 <div id="barwrap"></div>
+<script src="config.js"></script>
 <script>
 {
 const DEF={
@@ -151,7 +152,7 @@ try{const q=new URLSearchParams(location.search).get('k');if(q){const o=b64d(q);
  localStorage.setItem('trening-v1',JSON.stringify({cfg,sess}))}}}catch(e){}
 let synced=new Set();try{synced=new Set(JSON.parse(localStorage.getItem('trening-sync')||'[]'))}catch(e){}
 
-const clients=()=>{const l=(cfg&&cfg.clients&&cfg.clients.length)?cfg.clients:[{id:'marta',name:'Test1',plans:DEF}];for(const k of l)if(k.id==='marta'&&k.name==='Marta')k.name='Test1';return l};
+const clients=()=>{const l=(cfg&&cfg.clients&&cfg.clients.length)?cfg.clients:(cfg={clients:[{id:'marta',name:'Marta',plans:clone(DEF)},{id:'mia',name:'Mia',plans:clone(DEF)}],miaSeed:1}).clients;for(const k of l)if(k.id==='marta'&&/^test ?1$/i.test(k.name))k.name='Marta';if(mode!=='client'&&cfg&&cfg.clients&&cfg.clients.length&&!cfg.miaSeed){cfg.miaSeed=1;if(!l.some(k=>k.id==='mia'))l.push({id:'mia',name:'Mia',plans:clone(DEF)})}return l};
 const client=()=>clients().find(c=>c.id===(solo||cur))||clients()[0];
 const ensureCfg=()=>{if(!cfg||!cfg.clients||!cfg.clients.length)cfg={clients:clone(clients())}};
 const list=(cid,day)=>Object.entries(sess).map(([id,s])=>({id,...s})).filter(s=>s.c===cid&&(!day||s.d===day)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.t||0)-(a.t||0));
@@ -161,54 +162,51 @@ function lastEx(cid,name,exceptId,before){
  return null}
 
 /* ---------- storage ---------- */
-let db=null,base=null,ready=false;const tm={},busy={},dirty={};
-const sync=t=>{const el=document.getElementById('sync');if(el)el.textContent=t;syncTxt=t};let syncTxt='Spremljeno na ovom uređaju';
-function lsSave(){try{localStorage.setItem('trening-v1',JSON.stringify({cfg,sess}));localStorage.setItem('trening-sync',JSON.stringify([...synced]))}catch(e){}}
-function save(id,now){lsSave();dirty[id]=1;clearTimeout(tm[id]);if(db)sync('Spremam…');tm[id]=setTimeout(()=>flush(id),now?0:700)}
-async function flush(id){
- if(!db||!ready||busy[id]||!dirty[id])return;
- busy[id]=1;dirty[id]=0;
- const v=id==='cfg'?(cfg&&{kind:'cfg',clients:cfg.clients}):sess[id];
- try{const ref=db.doc(base+'/'+id);if(v)await ref.set(clone(v));else await ref.delete();if(v)synced.add(id);else synced.delete(id);lsSave();sync('Spremljeno u oblak ✓')}
- catch(e){dirty[id]=1;busy[id]=0;const c=e&&e.code;
-  if(c==='quota_exceeded'){sync('Pohrana je puna — obriši stare treninge');return}
-  if(c==='invalid_argument'||c==='revoked'||c==='not_granted'){sync('Spremljeno samo na ovom uređaju');return}
-  sync('Nema veze — pokušavam ponovno…');setTimeout(()=>flush(id),5000);return}
- busy[id]=0;if(dirty[id])flush(id);
+const FBC=window.FB_CONFIG||null,CTOK=new URLSearchParams(location.search).get('c');
+let fs=null,uid=null,ready=false,mode='local',me=null;const tm={},dirty={},delTok={},subs={};
+if(CTOK&&FBC){mode='client';cfg=null;sess={}}
+let syncTxt='Spremljeno na ovom uređaju';const sync=t=>{syncTxt=t;const el=document.getElementById('sync');if(el)el.textContent=t};
+function lsSave(){if(mode==='client')return;try{localStorage.setItem('trening-v1',JSON.stringify({cfg,sess}));localStorage.setItem('trening-sync',JSON.stringify([...synced]))}catch(e){}}
+const rndTok=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);return Array.from(a,b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
+const tokOf=cid=>{const k=clients().find(c=>c.id===cid);return k&&k.tok};
+function ensureToks(){ensureCfg();let n=0;for(const k of cfg.clients)if(!k.tok){k.tok=rndTok();n++}return n}
+function save(id,now){lsSave();dirty[id]=1;clearTimeout(tm[id]);if(fs)sync('Spremam…');tm[id]=setTimeout(()=>flush(id),now?0:700)}
+function flush(id){
+ if(!fs||!ready||!dirty[id])return;dirty[id]=0;
+ let p;
+ if(id==='cfg'){if(mode!=='trainer')return;ensureToks();const b=fs.batch();b.set(fs.doc('t/'+uid),{clients:clone(cfg.clients)});for(const k of cfg.clients)b.set(fs.doc('c/'+k.tok),{i:k.id,n:k.name,p:clone(k.plans),o:uid});p=b.commit();for(const k of cfg.clients)subSess(k.tok)}
+ else{const v=sess[id],tok=v?tokOf(v.c):delTok[id];if(!tok)return;const ref=fs.doc('c/'+tok+'/s/'+id);p=v?ref.set(clone(v)):ref.delete()}
+ p.then(()=>{if(!Object.values(dirty).some(Boolean))sync('Spremljeno u oblak ✓')},e=>{sync(e&&e.code==='permission-denied'?'Spremanje odbijeno — javi treneru':'Greška pri spremanju, pokušavam ponovno…');if(!(e&&e.code==='permission-denied')){dirty[id]=1;setTimeout(()=>flush(id),5000)}});
 }
-function onSnap(snap){
- clearTimeout(loadT);
- const rs={};let rc=null;
- for(const d of snap.docs){const o=d.data();if(!o)continue;if(d.id==='cfg')rc=o;else if(o.kind==='s')rs[d.id]=clone(o)}
- const auth=!snap.metadata.fromCache;
- const keep=id=>dirty[id]||busy[id]||(view.v==='work'&&view.sid===id);
- const ns=auth?{}:{...sess};
- for(const id in rs)if(!keep(id))ns[id]=rs[id];
- for(const id in sess){
-  if(keep(id))ns[id]=sess[id];
-  else if(auth&&!rs[id]&&!synced.has(id)){ns[id]=sess[id];dirty[id]=1} // nastalo izvan oblaka: pošalji
-  else if(auth&&!rs[id])synced.delete(id);
+const keep=id=>dirty[id]||(view.v==='work'&&view.sid===id);
+let rT;function soon(){clearTimeout(rT);rT=setTimeout(()=>{const ae=document.activeElement;if(view.v!=='work'&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))render()},60)}
+function subSess(tok){
+ if(subs[tok]||!fs)return;
+ subs[tok]=fs.collection('c/'+tok+'/s').onSnapshot(q=>{
+  for(const ch of q.docChanges()){const id=ch.doc.id;if(keep(id))continue;if(ch.type==='removed')delete sess[id];else sess[id]=clone(ch.doc.data())}
+  if(!q.metadata.hasPendingWrites)sync('Spremljeno u oblak ✓');lsSave();soon();
+ },e=>sync('Nema pristupa podacima'));
+}
+function loadSdk(){const f=n=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/firebase-'+n+'-compat.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)});return f('app').then(()=>Promise.all([f('auth'),f('firestore')]))}
+async function startFb(){
+ try{await loadSdk();firebase.initializeApp(FBC);fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}}catch(e){fs=null;sync('Oblak nije dostupan — spremam na uređaj');render();return}
+ if(CTOK){
+  mode='client';sess={};cfg=null;ready=true;
+  fs.doc('c/'+CTOK).onSnapshot(d=>{if(!d.exists){if(!d.metadata.fromCache){view={v:'bad'};render()}return}const o=d.data();cfg={clients:[{id:o.i,name:o.n,plans:o.p,tok:CTOK}]};solo=o.i;cur=o.i;soon()},()=>{view={v:'bad'};render()});
+  subSess(CTOK);return;
  }
- sess=ns;
- if(!dirty.cfg&&!busy.cfg){if(rc)cfg={clients:clone(rc.clients||[])};else if(auth&&cfg&&!synced.has('cfg'))dirty.cfg=1}
- if(auth&&!ready){ready=true;sync('Spremljeno u oblak ✓');for(const id in dirty)flush(id)}
- lsSave();
- const ae=document.activeElement;
- if(view.v!=='work'&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))render();
+ firebase.auth().onAuthStateChanged(u=>{
+  if(!u){mode='login';view={v:'login'};render();return}
+  uid=u.uid;me=u.email||'';mode='trainer';solo=null;if(view.v==='login')view={v:'home'};sync('Povezujem…');
+  fs.doc('t/'+uid).onSnapshot(d=>{
+   if(!d.exists){if(d.metadata.fromCache)return;ready=true;ensureToks();save('cfg',true);for(const id in sess)if(sess[id].kind==='s')save(id,true);return}
+   if(!dirty.cfg){cfg={clients:clone(d.data().clients||[])};const before=JSON.stringify(cfg.clients);clients();if(ensureToks()||JSON.stringify(cfg.clients)!==before){ready=true;save('cfg',true)}}
+   if(!ready){ready=true;for(const id in dirty)flush(id)}
+   for(const k of cfg.clients)if(k.tok)subSess(k.tok);soon();
+  });
+ });
 }
-let loadT;
-(async()=>{
- if(!window.claude||!claude.use){sync('Spremljeno na ovom uređaju');return}
- try{
-  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
-  const uid=u&&await u.id();
-  if(!d||!uid){sync('Spremljeno na ovom uređaju');return}
-  db=d;base='data/users/'+uid;
-  loadT=setTimeout(()=>sync('Oblak se još ne javlja — podaci se čuvaju na uređaju'),10000);
-  db.collection(base).onSnapshot(onSnap,e=>{clearTimeout(loadT);db=null;sync('Spremljeno na ovom uređaju')});
- }catch(e){sync('Spremljeno na ovom uređaju')}
-})();
-
+if(FBC)startFb();else if(CTOK){mode='client';view={v:'bad'}}
 /* ---------- views ---------- */
 function head(t,sub,back){
  document.getElementById('ttl').outerHTML=`<h1 id="ttl">${back?'':''}${esc(t)}</h1>`;
@@ -219,14 +217,25 @@ function head(t,sub,back){
 }
 function render(){
  armed=null;
+ if(mode==='client'&&!cfg&&view.v!=='bad'){head('Auron Trening','');barwrap.innerHTML='';app.innerHTML='<p class="empty">Učitavanje…</p>';return}
  if(view.v==='work')return renderWork();
  if(view.v==='prog')return renderProg();
  if(view.v==='edit')return renderEdit();
+ if(view.v==='login')return renderLogin();
+ if(view.v==='bad')return renderBad();
  renderHome();
 }
 function chips(){
  const c=client();if(solo)return '';
  return `<div class="chips">${clients().map(k=>`<button class="chip" data-a="cl" data-id="${esc(k.id)}" aria-pressed="${k.id===c.id}">${esc(k.name)}</button>`).join('')}<button class="chip" data-a="newcl">+ Klijent</button><button class="chip" data-a="rencl">Preimenuj</button></div>`;
+}
+function renderLogin(){
+ head('Auron Trening','Prijava trenera');barwrap.innerHTML='';
+ app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px;font-size:26px">Prijavi se</h2><p class="muted" style="margin:0 0 14px">Prijavom se tvoji klijenti i treninzi spremaju u oblak i vidiš ih na svakom uređaju. Treninge online klijenata vidiš čim ih upišu.</p><button class="btn wide" data-a="login">Prijava s Google računom</button><p id="lmsg" class="muted" style="font-size:14px;margin:10px 0 0"></p></div>`;
+}
+function renderBad(){
+ head('Auron Trening','');barwrap.innerHTML='';
+ app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px;font-size:26px">Link ne radi</h2><p class="muted" style="margin:0">Ovaj link nije ispravan ili još nije aktivan. Javi se svom treneru za novi link.</p></div>`;
 }
 function renderHome(){
  const c=client();cur=c.id;
@@ -241,9 +250,9 @@ function renderHome(){
   <ol>${p.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
   <div class="btns"><button class="btn" data-a="start" data-d="${esc(k)}">${open?'Nastavi današnji':'Započni trening'}</button>${solo?'':`<button class="btn ghost" data-a="edit" data-d="${esc(k)}">Uredi vježbe</button>`}</div></section>`}).join('')
  +(()=>{const cs=cycles(c.id),n=cs.length?cs[cs.length-1].length:0;return `<button class="btn ghost wide" data-a="prog">${n===12?'Ciklus od 12 treninga gotov — pogledaj napredak':`Napredak · ciklus ${n}/12 treninga`}</button>`})()
- +(solo?`<h2 class="sect">Pošalji treneru</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">Nakon treninga pošalji svoje treninge treneru (WhatsApp, mail…). Podaci se čuvaju samo na ovom mobitelu.</p><button class="btn wide" data-a="send">Pošalji treninge treneru</button><p id="impmsg" class="muted" style="font-size:14px;margin:8px 0 0"></p></div>`
- :`<h2 class="sect">Link za klijenta</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">${esc(c.name)} otvori ovaj link na svom mobitelu i vidi samo svoj plan. Treninge ti zatim šalje tipkom „Pošalji treneru”, a ti ih ovdje uvezeš s „Uvezi od klijenta / iz kopije”. Ako promijeniš plan, pošalji novi link.</p><div class="field"><input id="klink" readonly value="${esc(location.origin+location.pathname+'?k='+b64e({i:c.id,n:c.name,p:c.plans}))}"><button class="btn" data-a="copylink">Kopiraj</button></div></div>`
- +`<h2 class="sect">Sigurnosna kopija</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">Podaci se čuvaju samo u ovom pregledniku na ovom uređaju. Povremeno preuzmi kopiju (npr. jednom tjedno) da ništa ne izgubiš.</p><div class="btns"><button class="btn" data-a="exp">Preuzmi kopiju</button><label class="btn ghost" style="margin:0;display:flex;align-items:center;justify-content:center">Uvezi od klijenta / iz kopije<input type="file" id="imp" accept=".json,application/json" hidden></label></div><p id="impmsg" class="muted" style="font-size:14px;margin:8px 0 0"></p></div>`)+`<h2 class="sect">Povijest · ${esc(c.name)}</h2><div class="card hist">${all.length?all.slice(0,30).map(s=>`<button data-a="open" data-id="${esc(s.id)}"><span><span class="d">${fDY(s.date)}</span><br><span class="m">${esc((c.plans[s.d]||{}).l||s.d)} · ${(s.ex||[]).reduce((a,e)=>a+(e.s||[]).filter(x=>num(x.r)).length,0)} serija</span></span><span class="v">${fmt(sVol(s))} kg</span></button>`).join(''):'<p class="empty">Još nema spremljenih treninga. Započni prvi iznad.</p>'}</div>`+(solo?`<p style="text-align:center;margin-top:24px"><button class="muted" style="font-size:13px;min-height:44px" data-a="trainer">Trener? Prikaži sve klijente</button></p>`:'');
+ +(mode==='client'?`<p class="muted" style="font-size:14px;margin:16px 4px">Tvoji treninzi se automatski spremaju i trener ih vidi.</p>`
+ :solo?`<h2 class="sect">Pošalji treneru</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">Nakon treninga pošalji svoje treninge treneru (WhatsApp, mail…). Podaci se čuvaju samo na ovom mobitelu.</p><button class="btn wide" data-a="send">Pošalji treninge treneru</button><p id="impmsg" class="muted" style="font-size:14px;margin:8px 0 0"></p></div>`
+ :`<h2 class="sect">Link za klijenta · ${esc(c.name)}</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">${mode==='trainer'?`Pošalji ovaj link klijentu (${esc(c.name)}). Na svom mobitelu vidi samo svoj plan, a ti njegove treninge vidiš ovdje čim ih upiše. Promjene plana dobiva automatski.`:`${esc(c.name)} otvori ovaj link na svom mobitelu. Treninge ti šalje tipkom „Pošalji treneru”, a ti ih uvezeš dolje. Ako promijeniš plan, pošalji novi link.`}</p><div class="field"><input id="klink" readonly value="${esc(location.origin+location.pathname+(mode==='trainer'&&c.tok?'?c='+c.tok:'?k='+b64e({i:c.id,n:c.name,p:c.plans})))}"><button class="btn" data-a="copylink">Kopiraj</button></div></div>`+`<h2 class="sect">Sigurnosna kopija</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">Podaci se čuvaju samo u ovom pregledniku na ovom uređaju. Povremeno preuzmi kopiju (npr. jednom tjedno) da ništa ne izgubiš.</p><div class="btns"><button class="btn" data-a="exp">Preuzmi kopiju</button><label class="btn ghost" style="margin:0;display:flex;align-items:center;justify-content:center">Uvezi od klijenta / iz kopije<input type="file" id="imp" accept=".json,application/json" hidden></label></div><p id="impmsg" class="muted" style="font-size:14px;margin:8px 0 0"></p>${mode==='trainer'?`<p class="muted" style="font-size:13px;margin:10px 0 0">Prijavljen: ${esc(me)} · <button class="muted" style="font-size:13px;text-decoration:underline;min-height:32px" data-a="logout">Odjava</button></p>`:''}</div>`)+`<h2 class="sect">Povijest · ${esc(c.name)}</h2><div class="card hist">${all.length?all.slice(0,30).map(s=>`<button data-a="open" data-id="${esc(s.id)}"><span><span class="d">${fDY(s.date)}</span><br><span class="m">${esc((c.plans[s.d]||{}).l||s.d)} · ${(s.ex||[]).reduce((a,e)=>a+(e.s||[]).filter(x=>num(x.r)).length,0)} serija</span></span><span class="v">${fmt(sVol(s))} kg</span></button>`).join(''):'<p class="empty">Još nema spremljenih treninga. Započni prvi iznad.</p>'}</div>`+(solo&&mode!=='client'?`<p style="text-align:center;margin-top:24px"><button class="muted" style="font-size:13px;min-height:44px" data-a="trainer">Trener? Prikaži sve klijente</button></p>`:'');
 }
 function newSession(day){
  const c=client(),p=c.plans[day],id='s'+Date.now().toString(36);
@@ -368,7 +377,9 @@ function go(v){view=v;render();window.scrollTo(0,0)}
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a!=='delsess'&&armed){armed=null;const d=document.querySelector('[data-a=delsess]');if(d)d.textContent='Obriši ovaj trening'}
- if(a==='home')return go({v:'home'});
+ if(a==='home')return go({v:mode==='login'?'login':'home'});
+ if(a==='login'){const pr=new firebase.auth.GoogleAuthProvider();firebase.auth().signInWithPopup(pr).catch(e=>{if(e&&/popup/.test(e.code||''))firebase.auth().signInWithRedirect(pr);else{const m=document.getElementById('lmsg');if(m)m.textContent='Prijava nije uspjela: '+(e&&e.code||'')}});return}
+ if(a==='logout'){firebase.auth().signOut();for(const k in subs){subs[k]();delete subs[k]}ready=false;return}
  if(a==='copylink'){const i=document.getElementById('klink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{b.textContent='Kopirano ✓'},()=>{try{document.execCommand('copy');b.textContent='Kopirano ✓'}catch(e){}});return}
  if(a==='trainer'){solo=null;try{localStorage.removeItem('trening-solo')}catch(e){}return render()}
  if(a==='send'){const c=client();const ss={};for(const[k,v]of Object.entries(sess))if(v.c===c.id)ss[k]=v;const name='auron-'+c.name.replace(/[^\p{L}\p{N}]+/gu,'-').toLowerCase()+'-'+today()+'.json';const txt=JSON.stringify({app:'auron-trening',v:1,cfg:{clients:[{id:c.id,name:c.name,plans:c.plans}]},sess:ss});const file=new File([txt],name,{type:'application/json'});const m=document.getElementById('impmsg');
@@ -387,7 +398,7 @@ document.addEventListener('click',ev=>{
  if(a==='edit')return go({v:'edit',d:b.dataset.d});
  if(a==='saveplan'){ensureCfg();const c=cfg.clients.find(k=>k.id===client().id);const p=c.plans[view.d];p.l=document.getElementById('pl').value.trim()||p.l;p.dan=document.getElementById('pd').value.trim();const xs=document.getElementById('px').value.split('\n').map(s=>s.trim()).filter(Boolean);if(xs.length)p.x=xs;save('cfg',true);return go({v:'home'})}
  const x=sess[view.sid];if(view.v!=='work'||!x)return;
- if(a==='delsess'){if(armed!=='del'){armed='del';b.textContent='Sigurno? Dodirni opet za brisanje';return}delete sess[view.sid];save(view.sid,true);return go({v:'home'})}
+ if(a==='delsess'){if(armed!=='del'){armed='del';b.textContent='Sigurno? Dodirni opet za brisanje';return}delTok[view.sid]=tokOf(sess[view.sid].c);delete sess[view.sid];save(view.sid,true);return go({v:'home'})}
  if(a==='addex'){const n=document.getElementById('nx').value.trim();if(!n)return;const l=lastEx(x.c,n,view.sid);const f=l&&l.e.s.find(s=>num(s.r));x.ex.push({n,s:[f?{k:num(f.k),r:num(f.r)}:{k:0,r:0}],note:''});save(view.sid);renderWork();return}
  const card=b.closest('.ex');if(!card)return;const e=x.ex[+card.dataset.i];
  if(a==='addset'){const p=e.s[e.s.length-1]||{k:0,r:0};e.s.push({k:num(p.k),r:num(p.r)});card.querySelector('.sets').insertAdjacentHTML('beforeend',setRow(e,e.s.length-1));card.querySelector('.exfoot .muted').textContent=`${e.s.length} serij${e.s.length<5?'e':'a'} · volumen`;updEx(card);save(view.sid);return}
