@@ -130,6 +130,8 @@ const JURA={
 };
 // Gotovi klijenti: dodaju se treneru jednom, nakon toga ih uređuje u aplikaciji
 const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'}];
+// Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
+const PATCHES=[{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
 const KG=2.5;
 const app=document.getElementById('app'),barwrap=document.getElementById('barwrap');
@@ -162,7 +164,8 @@ let synced=new Set();try{synced=new Set(JSON.parse(localStorage.getItem('trening
 const clients=()=>{
  if(!(cfg&&cfg.clients&&cfg.clients.length))cfg={clients:[{id:'marta',name:'Marta',plans:clone(DEF)}],seeded:[]};
  const l=cfg.clients;for(const k of l)if(k.id==='marta'&&/^test ?1$/i.test(k.name))k.name='Marta';
- if(mode!=='client'){if(!cfg.seeded)cfg.seeded=cfg.miaSeed?['mia']:[];delete cfg.miaSeed;for(const p of PRESETS)if(!cfg.seeded.includes(p.id)){cfg.seeded.push(p.id);if(!l.some(k=>k.id===p.id))l.push(clone(p))}}
+ if(mode!=='client'){if(!cfg.seeded)cfg.seeded=cfg.miaSeed?['mia']:[];delete cfg.miaSeed;for(const p of PRESETS)if(!cfg.seeded.includes(p.id)){cfg.seeded.push(p.id);if(!l.some(k=>k.id===p.id))l.push(clone(p))}
+  for(const pt of PATCHES)if(!cfg.seeded.includes(pt.id)){cfg.seeded.push(pt.id);const k=l.find(k=>k.id===pt.c);if(k)for(const d in pt.add){const pl=k.plans[d];if(pl)for(const n of pt.add[d])if(!pl.x.includes(n))pl.x.push(n)}}}
  return l};
 const client=()=>clients().find(c=>c.id===(solo||cur))||clients()[0];
 const ensureCfg=()=>{if(!cfg||!cfg.clients||!cfg.clients.length)cfg={clients:clone(clients())}};
