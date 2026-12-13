@@ -198,6 +198,7 @@ const clients=()=>{
  const l=cfg.clients;for(const k of l)if(k.id==='marta'&&/^test ?1$/i.test(k.name))k.name='Marta';
  if(mode!=='client'){if(!cfg.seeded)cfg.seeded=cfg.miaSeed?['mia']:[];delete cfg.miaSeed;for(const p of PRESETS)if(!cfg.seeded.includes(p.id)){cfg.seeded.push(p.id);if(!l.some(k=>k.id===p.id))l.push(clone(p))}
   for(const pt of PATCHES)if(!cfg.seeded.includes(pt.id)){cfg.seeded.push(pt.id);let k=l.find(k=>k.id===pt.c);if(!k&&pt.mk&&pt.set){k={id:pt.c,name:pt.name,plans:clone(pt.set)};l.push(k)}if(k&&pt.set)k.plans=clone(pt.set);if(k&&pt.nap!=null)k.nap=pt.nap;if(k&&pt.zag!=null)k.zag=pt.zag;if(k&&pt.kg)for(const d in pt.kg)if(k.plans[d])k.plans[d].kg=clone(pt.kg[d]);if(k&&pt.name)k.name=pt.name;if(k&&pt.add)for(const d in pt.add){const pl=k.plans[d];if(pl)for(const n of pt.add[d])if(!pl.x.includes(n))pl.x.push(n)}}}
+ if(mode!=='client'&&!cfg.seeded.includes('rule-nap-1')){cfg.seeded.push('rule-nap-1');for(const k of l)k.nap=k.id==='mia'?'':(k.nap&&k.nap.includes(RULE)?k.nap:RULE+(k.nap?' '+k.nap:''))}
  return l};
 const client=()=>clients().find(c=>c.id===(solo||cur))||clients()[0];
 const ensureCfg=()=>{if(!cfg||!cfg.clients||!cfg.clients.length)cfg={clients:clone(clients())}};
@@ -339,7 +340,7 @@ function renderWork(){
  const c=clients().find(k=>k.id===x.c)||client();const p=c.plans[x.d]||{l:x.d};
  head(`${p.l} · ${c.name}`,`<span id="sync">${esc(syncTxt)}</span>`,true);
  const row=document.querySelector('header .row');const di=document.createElement('input');di.type='date';di.value=x.date;di.dataset.f='date';di.setAttribute('aria-label','Datum treninga');row.append(di);
- app.innerHTML=(c.zag?`<div class="rule zag"><b>Zagrijavanje</b><br>${esc(c.zag).replace(/\n/g,'<br>')}</div>`:'')+`<div class="rule">${esc(RULE)}${c.nap?`<br><b>${esc(c.nap)}</b>`:''}</div>`+x.ex.map((e,i)=>exCard(x,e,i)).join('')
+ app.innerHTML=(c.zag?`<div class="rule zag"><b>Zagrijavanje</b><br>${esc(c.zag).replace(/\n/g,'<br>')}</div>`:'')+(c.nap?`<div class="rule">${esc(c.nap)}</div>`:'')+x.ex.map((e,i)=>exCard(x,e,i)).join('')
  +`<div class="card"><label for="nx">Dodaj vježbu u ovaj trening</label><div class="field"><input id="nx" placeholder="Naziv vježbe"><button class="btn" data-a="addex">Dodaj</button></div></div>
  <button class="danger" data-a="delsess">Obriši ovaj trening</button>`;
  barwrap.innerHTML=`<div class="bar"><div id="rtw">${rtHtml()}</div><div class="row"><div class="tot"><small>Ukupni volumen treninga</small><b id="tot">${fmt(sVol(x))} kg</b> <span id="totd"></span></div><button class="btn" data-a="home">Završi</button></div></div>`;
@@ -473,7 +474,7 @@ document.addEventListener('click',ev=>{
  if(a==='delclok'){ensureCfg();if(cfg.clients.length<2)return;const k=cfg.clients.find(x=>x.id===client().id);if(!k)return;const tok=k.tok;cfg.clients=cfg.clients.filter(x=>x!==k);for(const[sid,v]of Object.entries(sess))if(v&&v.c===k.id){if(fs&&tok&&mode==='trainer')fs.doc('c/'+tok+'/s/'+sid).delete().catch(()=>{});delete sess[sid]}if(tok&&subs[tok]){subs[tok]();delete subs[tok]}if(fs&&tok&&mode==='trainer')fs.doc('c/'+tok).delete().catch(()=>{});cur=cfg.clients[0].id;try{localStorage.setItem('trening-klijent',cur)}catch(e){}save('cfg',true);return go({v:'home'})}
  if(a==='rencl'){document.getElementById('newcl').innerHTML=`<div class="card"><label for="rn">Novo ime za ${esc(client().name)}</label><div class="field"><input id="rn" autocomplete="off" value="${esc(client().name)}"><button class="btn" data-a="savren">Spremi</button></div></div>`;return document.getElementById('rn').focus()}
  if(a==='savren'){const n=document.getElementById('rn').value.trim();if(!n)return;const id=client().id;ensureCfg();cfg.clients.find(k=>k.id===id).name=n;save('cfg',true);return render()}
- if(a==='addcl'){const n=document.getElementById('ncn').value.trim();if(!n)return;ensureCfg();const id='k'+Date.now().toString(36);cfg.clients.push({id,name:n,plans:clone(client().plans)});cur=id;try{localStorage.setItem('trening-klijent',cur)}catch(e){}save('cfg',true);return render()}
+ if(a==='addcl'){const n=document.getElementById('ncn').value.trim();if(!n)return;ensureCfg();const id='k'+Date.now().toString(36);cfg.clients.push({id,name:n,plans:clone(client().plans),nap:RULE});cur=id;try{localStorage.setItem('trening-klijent',cur)}catch(e){}save('cfg',true);return render()}
  if(a==='start'){const c=client(),d=b.dataset.d;const open=list(c.id,d).find(s=>s.date===today());return go({v:'work',sid:open?open.id:newSession(d)})}
  if(a==='open')return go({v:'work',sid:b.dataset.id});
  if(a==='edit')return go({v:'edit',d:b.dataset.d});
