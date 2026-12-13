@@ -128,8 +128,13 @@ const JURA={
  B:{l:'Trening B',dan:'Srijeda',x:['Hip thrust (2 s pauza gore)','Lat pulldown','Leg press (stopala visoko)','Abdukcija kuka sprava','Fly','Stražnji fly']},
  C:{l:'Trening C',dan:'Petak',x:['Neg. zgib + izdržaj (pon/s)','Hip thrust','Leg press 1 noga','Abdukcija kuka sprava','Veslanje buč. prsa na klupi','Abdukcija ramena']}
 };
+const IVANA={
+ A:{l:'Trening A',dan:'Ponedjeljak',x:['Goblet čučanj','Hip thrust','Lat pulldown','Kosi bench bučice','Iskorak unatrag (po nozi)','Deadbug (po strani)']},
+ B:{l:'Trening B',dan:'Srijeda',x:['RDL bučice','Leg press','Veslanje bučicom (po ruci)','Potisak bučica sjedeći','Abdukcija kuka sprava','Pallof press (po strani)']},
+ C:{l:'Trening C',dan:'Petak',x:['Mrtvo dizanje girjom','Step-up na klupu (po nozi)','Veslanje sajla sjedeći','Sklek na klupi','Hiperekstenzija 45°','Bočni plank (s po strani)']}
+};
 // Gotovi klijenti: dodaju se treneru jednom, nakon toga ih uređuje u aplikaciji
-const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF}];
+const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF},{id:'ivana',name:'Ivana',plans:IVANA,nap:'Bez kaveza. Uto/čet kardio 30–40 min lagano, sub duža šetnja, cilj 9–10k koraka. Carski rez: core mirno, s izdahom; kod pritiska u zdjelici ili ispupčenja trbuha smanjiti.'}];
 // Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
 const PATCHES=[{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
