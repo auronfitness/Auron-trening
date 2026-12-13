@@ -235,13 +235,14 @@ function subSess(tok){
 }
 function loadSdk(){const f=n=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/firebase-'+n+'-compat.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)});return f('app').then(()=>Promise.all([f('auth'),f('firestore')]))}
 async function startFb(){
- try{await loadSdk();firebase.initializeApp(FBC);fs=firebase.firestore();try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}}catch(e){fs=null;sync('Oblak nije dostupan — spremam na uređaj');render();return}
+ try{await loadSdk();firebase.initializeApp(FBC);fs=firebase.firestore();try{await Promise.race([fs.enablePersistence({synchronizeTabs:true}),new Promise(ok=>setTimeout(ok,3000))])}catch(e){}}catch(e){fs=null;sync('Oblak nije dostupan — spremam na uređaj');render();return}
  if(CTOK){
   mode='client';sess={};cfg=null;ready=true;
   fs.doc('c/'+CTOK).onSnapshot(d=>{if(!d.exists){if(!d.metadata.fromCache){view={v:'bad'};render()}return}const o=d.data();cfg={clients:[{id:o.i,name:o.n,plans:o.p,nap:o.a||'',zag:o.z||'',tok:CTOK}]};solo=o.i;cur=o.i;soon()},()=>{view={v:'bad'};render()});
   subSess(CTOK);return;
  }
- firebase.auth().onAuthStateChanged(u=>{
+ let authOk=false;setTimeout(()=>{if(!authOk&&view.v!=='work'){mode='login';view={v:'login'};render();const m=document.getElementById('lmsg');if(m)m.textContent='Oblak se sporo javlja. Ako ne prođe, potpuno zatvori Safari i otvori ponovo.'}},8000);
+ firebase.auth().onAuthStateChanged(u=>{authOk=true;
   if(!u){mode='login';view={v:'login'};render();return}
   uid=u.uid;me=u.email||'';mode='trainer';solo=null;if(view.v==='login')view={v:'home'};sync('Povezujem…');
   fs.doc('t/'+uid).onSnapshot(d=>{
@@ -453,7 +454,7 @@ document.addEventListener('click',ev=>{
  if(a==='rt'||a==='rtp'||a==='rtx')return rtAct(a,b);
  if(a!=='delsess'&&armed){armed=null;const d=document.querySelector('[data-a=delsess]');if(d)d.textContent='Obriši ovaj trening'}
  if(a==='home')return go({v:mode==='login'?'login':'home'});
- if(a==='login'||a==='signup'){const em=document.getElementById('lem').value.trim(),pw=document.getElementById('lpw').value,m=document.getElementById('lmsg');if(!em||pw.length<6){m.textContent='Upiši email i lozinku od najmanje 6 znakova.';return}m.textContent='Prijavljujem…';const au=firebase.auth();(a==='login'?au.signInWithEmailAndPassword(em,pw):au.createUserWithEmailAndPassword(em,pw)).catch(e=>{const c=(e&&e.code)||'';m.textContent=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Pogrešan email ili lozinka. Ako još nemaš račun, klikni „Napravi račun”.':/email-already-in-use/.test(c)?'Taj email već ima račun — klikni „Prijava”.':/operation-not-allowed/.test(c)?'U Firebaseu još nije uključena prijava emailom (Authentication → Sign-in method → Email/Password).':/weak-password/.test(c)?'Lozinka je preslaba (najmanje 6 znakova).':/invalid-email/.test(c)?'Email nije ispravan.':/network/.test(c)?'Nema interneta.':'Prijava nije uspjela: '+c});return}
+ if(a==='login'||a==='signup'){const em=document.getElementById('lem').value.trim(),pw=document.getElementById('lpw').value,m=document.getElementById('lmsg');if(!em||pw.length<6){m.textContent='Upiši email i lozinku od najmanje 6 znakova.';return}m.textContent='Prijavljujem…';setTimeout(()=>{if(m.isConnected&&m.textContent==='Prijavljujem…')m.textContent='Nema odgovora. Provjeri email (npr. @gmail.com) i internet, zatim potpuno zatvori Safari i probaj ponovo.'},15000);const au=firebase.auth();(a==='login'?au.signInWithEmailAndPassword(em,pw):au.createUserWithEmailAndPassword(em,pw)).catch(e=>{const c=(e&&e.code)||'';m.textContent=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Pogrešan email ili lozinka. Ako još nemaš račun, klikni „Napravi račun”.':/email-already-in-use/.test(c)?'Taj email već ima račun — klikni „Prijava”.':/operation-not-allowed/.test(c)?'U Firebaseu još nije uključena prijava emailom (Authentication → Sign-in method → Email/Password).':/weak-password/.test(c)?'Lozinka je preslaba (najmanje 6 znakova).':/invalid-email/.test(c)?'Email nije ispravan.':/network/.test(c)?'Nema interneta.':'Prijava nije uspjela: '+c});return}
  if(a==='logout'){firebase.auth().signOut();for(const k in subs){subs[k]();delete subs[k]}ready=false;return}
  if(a==='copylink'){const i=document.getElementById('klink');i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).then(()=>{b.textContent='Kopirano ✓'},()=>{try{document.execCommand('copy');b.textContent='Kopirano ✓'}catch(e){}});return}
  if(a==='trainer'){solo=null;try{localStorage.removeItem('trening-solo')}catch(e){}return render()}
