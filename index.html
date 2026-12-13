@@ -133,11 +133,11 @@ const IVANA={
  B:{l:'Trening B',dan:'Srijeda',x:['RDL','Veslanje sprava','Hack čučanj','Fly','Stražnji fly','Podizanje nogu s klupe']},
  C:{l:'Trening C',dan:'Petak',x:['Goblet čučanj na kosini','Lat pulldown','Ekstenzija nogu','Donkey kick (po nozi)','Triceps sajla','Biceps sajla / bučice']}
 };
-const IVANA_NAP='Zagrijavanje: zračni bicikl 3–5 min (ujutro 5), tempo da možeš normalno pričati, ne zadihana. Zatim 2 kruga – A: čučanj do klupe 10, wall slide 10, dead bug 6/strana. B: hip hinge s palicom 10, glute bridge 10, wall slide 10. C: čučanj do klupe 10, donkey kick 10/noga, wall slide 10. Pa 1 lagana serija prve vježbe. · Uto/čet kardio 30–40 min lagano, sub duža šetnja, cilj 9–10k koraka. · Carski rez: core mirno, s izdahom; kod pritiska u zdjelici ili ispupčenja trbuha smanjiti. · Goblet potpomognuti: drži se za stup/TRX.';
+const IVANA_NAP='Zagrijavanje: zračni bicikl 3–5 min (ujutro 5), tempo da možeš normalno pričati, ne zadihana. Zatim 2 kruga – A: čučanj do klupe 10, wall slide 10, dead bug 6/strana. B: hip hinge s palicom 10, glute bridge 10, wall slide 10. C: čučanj do klupe 10, donkey kick 10/noga, wall slide 10. Pa 1 lagana serija prve vježbe. · Odmor između serija 1 min (RDL, hack i goblet čučanj do 2 min), između vježbi 1–2 min. · Uto/čet kardio 30–40 min lagano, sub duža šetnja, cilj 9–10k koraka. · Carski rez: core mirno, s izdahom; kod pritiska u zdjelici ili ispupčenja trbuha smanjiti. · Goblet potpomognuti: drži se za stup/TRX.';
 // Gotovi klijenti: dodaju se treneru jednom, nakon toga ih uređuje u aplikaciji
 const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF},{id:'ivana',name:'Ivana',plans:IVANA,nap:IVANA_NAP}];
 // Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
-const PATCHES=[{id:'ivana-v4',c:'ivana',set:IVANA,nap:IVANA_NAP},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
+const PATCHES=[{id:'ivana-v5',c:'ivana',set:IVANA,nap:IVANA_NAP},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
 const KG=2.5;
 const app=document.getElementById('app'),barwrap=document.getElementById('barwrap');
