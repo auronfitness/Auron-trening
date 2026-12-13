@@ -144,11 +144,11 @@ const IVANA={
  B:{l:'Trening B',dan:'Srijeda',x:['RDL','Veslanje sprava','Hack čučanj','Fly','Stražnji fly','Podizanje nogu s klupe (savijena koljena)']},
  C:{l:'Trening C',dan:'Petak',x:['Goblet čučanj na kosini','Lat pulldown','Glute bridge','Ekstenzija nogu','Abdukcija kuka sprava','Triceps sajla']}
 };
-const IVANA_NAP='Zagrijavanje: zračni bicikl 3–5 min (ujutro 5), tempo da možeš normalno pričati, ne zadihana. Zatim 2 kruga – A: čučanj do klupe 10, wall slide 10, dead bug 6/strana. B: hip hinge s palicom 10, glute bridge 10, wall slide 10. C: čučanj do klupe 10, donkey kick 10/noga, wall slide 10. Pa 1 lagana serija prve vježbe. · Odmor između serija 1 min (RDL, hack i goblet čučanj do 2 min), između vježbi 1–2 min. · Uto/čet kardio 30–40 min lagano, sub duža šetnja, cilj 9–10k koraka. · Carski rez: core mirno, s izdahom; kod pritiska u zdjelici ili ispupčenja trbuha smanjiti. · Goblet potpomognuti: drži se za stup/TRX.';
+const IVANA_NAP='Zagrijavanje: zračni bicikl 3–5 min (ujutro 5), tempo da možeš normalno pričati, ne zadihana. Zatim 2 kruga – A: čučanj do klupe 10, wall slide 10, dead bug 6/strana. B: hip hinge s palicom 10, glute bridge 10, wall slide 10. C: čučanj do klupe 10, donkey kick 10/noga, wall slide 10. Pa 1 lagana serija prve vježbe. · Odmor između serija 1 min (po potrebi +15 s na timeru), između vježbi 1–2 min. · Uto/čet kardio 30–40 min lagano, sub duža šetnja, cilj 9–10k koraka. · Carski rez: core mirno, s izdahom; kod pritiska u zdjelici ili ispupčenja trbuha smanjiti. · Goblet potpomognuti: drži se za stup/TRX.';
 // Gotovi klijenti: dodaju se treneru jednom, nakon toga ih uređuje u aplikaciji
 const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF},{id:'ivana',name:'Ivana',plans:IVANA,nap:IVANA_NAP}];
 // Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
-const PATCHES=[{id:'ivana-v6',c:'ivana',set:IVANA,nap:IVANA_NAP},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
+const PATCHES=[{id:'ivana-v7',c:'ivana',set:IVANA,nap:IVANA_NAP},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
 const KG=2.5;
 const app=document.getElementById('app'),barwrap=document.getElementById('barwrap');
@@ -297,7 +297,7 @@ function hint(l){
  if(s.some(x=>num(x.r)<6))return '<span class="tag down">↓ Bilo je ispod 6 — smanji kilažu</span>';
  return '';
 }
-const rest=n=>/rdl|mrtvo|hack|goblet|čučanj|cucanj|hip thrust|leg press/i.test(n||'')?120:60;
+const rest=n=>60;
 function setRow(e,j){
  const s=e.s[j];
  return `<div class="set" data-j="${j}"><div class="n">${j+1}</div>
@@ -334,7 +334,7 @@ const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function rtHtml(){
  const left=RT.end?Math.max(0,Math.ceil((RT.end-Date.now())/1000)):0;
  if(left>0)return `<div class="tmr run"><span class="tt">Odmor</span><b id="rtv">${mmss(left)}</b><button class="tb" data-a="rtp">+15 s</button><button class="tb" data-a="rtx" aria-label="Zaustavi odmor">✕</button></div>`;
- return `<div class="tmr${RT.done?' done':''}"><span class="tt">${RT.done?'Nova serija!':'Odmor'}</span><button class="tb" data-a="rt" data-s="60">1:00</button><button class="tb" data-a="rt" data-s="90">1:30</button><button class="tb" data-a="rt" data-s="120">2:00</button></div>`;
+ return `<div class="tmr${RT.done?' done':''}"><span class="tt">${RT.done?'Nova serija!':'Odmor'}</span><button class="tb" data-a="rt" data-s="60">⏱ 1:00</button></div>`;
 }
 function rtDraw(){const w=document.getElementById('rtw');if(w)w.innerHTML=rtHtml()}
 function rtBeep(){
