@@ -152,11 +152,18 @@ const MIA2={
  B:{l:'Trening B',dan:'Srijeda',x:['Deadlift girja','Sjedeće veslanje','Leg press','Fly','Biceps hammer','Triceps sajla']},
  C:{l:'Trening C',dan:'Petak',x:['Leg press','Lat pulldown','Kosi bench bučice','Nožna fleksija','Nožna ekstenzija','Listovi']}
 };
-const MIA2_NAP='Prvo višezglobne vježbe, izolacija na kraju. Čučanj, iskorak, deadlift, leg press: 6–12 pon., odmor 2 min. Fleksija, ekstenzija, fly, ruke, listovi: 10–15 pon., odmor 1 min. 1–2 ponavljanja do otkaza. Kad sve 4 serije prođu gornju granicu → +2,5 kg.';
+const MIA2_NAP='Kod bučica kg = jedna bučica. Prvo višezglobne vježbe, izolacija na kraju. Čučanj, iskorak, deadlift, leg press: 6–12 pon., odmor 2 min. Fleksija, ekstenzija, fly, ruke, listovi: 10–15 pon., odmor 1 min. 1–2 ponavljanja do otkaza. Kad sve 4 serije prođu gornju granicu → +2,5 kg.';
+// Početne kilaže po seriji (iz Mijine tablice; kod bučica = jedna bučica)
+const MIA2_KG={
+ A:{'Smith čučanj':[20,20,20,25],'Lat pulldown':[15,20,25,30],'Bugarski iskorak (po nozi)':[4,5,5,5],'Kosi bench bučice':[6,6,7,7],'Nožna fleksija':[25,25,25,25],'Sjedeći list':[20,30,30,30]},
+ B:{'Deadlift girja':[20,20,20,20],'Sjedeće veslanje':[15,20,25,25],'Leg press':[40,50,50,60],'Fly':[20,25,20,20],'Biceps hammer':[5,5,5,5],'Triceps sajla':[15,15,15,15]},
+ C:{'Leg press':[40,40,50,60],'Lat pulldown':[15,20,25,30],'Kosi bench bučice':[6,6,7,7],'Nožna fleksija':[25,25,25,25],'Nožna ekstenzija':[15,15,15,15],'Listovi':[20,30,30,30]}
+};
+for(const d in MIA2_KG)MIA2[d].kg=MIA2_KG[d];
 // Gotovi klijenti: dodaju se treneru jednom, nakon toga ih uređuje u aplikaciji
 const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF},{id:'ivana',name:'Ivana Ron.',plans:IVANA,nap:IVANA_NAP}];
 // Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
-const PATCHES=[{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
+const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
 const KG=2.5;
 const app=document.getElementById('app'),barwrap=document.getElementById('barwrap');
@@ -190,7 +197,7 @@ const clients=()=>{
  if(!(cfg&&cfg.clients&&cfg.clients.length))cfg={clients:[{id:'marta',name:'Marta',plans:clone(DEF)}],seeded:[]};
  const l=cfg.clients;for(const k of l)if(k.id==='marta'&&/^test ?1$/i.test(k.name))k.name='Marta';
  if(mode!=='client'){if(!cfg.seeded)cfg.seeded=cfg.miaSeed?['mia']:[];delete cfg.miaSeed;for(const p of PRESETS)if(!cfg.seeded.includes(p.id)){cfg.seeded.push(p.id);if(!l.some(k=>k.id===p.id))l.push(clone(p))}
-  for(const pt of PATCHES)if(!cfg.seeded.includes(pt.id)){cfg.seeded.push(pt.id);let k=l.find(k=>k.id===pt.c);if(!k&&pt.mk&&pt.set){k={id:pt.c,name:pt.name,plans:clone(pt.set)};l.push(k)}if(k&&pt.set)k.plans=clone(pt.set);if(k&&pt.nap!=null)k.nap=pt.nap;if(k&&pt.zag!=null)k.zag=pt.zag;if(k&&pt.name)k.name=pt.name;if(k&&pt.add)for(const d in pt.add){const pl=k.plans[d];if(pl)for(const n of pt.add[d])if(!pl.x.includes(n))pl.x.push(n)}}}
+  for(const pt of PATCHES)if(!cfg.seeded.includes(pt.id)){cfg.seeded.push(pt.id);let k=l.find(k=>k.id===pt.c);if(!k&&pt.mk&&pt.set){k={id:pt.c,name:pt.name,plans:clone(pt.set)};l.push(k)}if(k&&pt.set)k.plans=clone(pt.set);if(k&&pt.nap!=null)k.nap=pt.nap;if(k&&pt.zag!=null)k.zag=pt.zag;if(k&&pt.kg)for(const d in pt.kg)if(k.plans[d])k.plans[d].kg=clone(pt.kg[d]);if(k&&pt.name)k.name=pt.name;if(k&&pt.add)for(const d in pt.add){const pl=k.plans[d];if(pl)for(const n of pt.add[d])if(!pl.x.includes(n))pl.x.push(n)}}}
  return l};
 const client=()=>clients().find(c=>c.id===(solo||cur))||clients()[0];
 const ensureCfg=()=>{if(!cfg||!cfg.clients||!cfg.clients.length)cfg={clients:clone(clients())}};
@@ -295,7 +302,7 @@ function renderHome(){
 }
 function newSession(day){
  const c=client(),p=c.plans[day],id='s'+Date.now().toString(36);
- const ex=p.x.map(n=>{const l=lastEx(c.id,n,id);const f=l&&(l.e.s||[]).find(x=>num(x.r));return {n,s:[f?{k:num(f.k),r:num(f.r)}:{k:0,r:0}],note:''}});
+ const ex=p.x.map(n=>{const l=lastEx(c.id,n,id);const f=l&&(l.e.s||[]).find(x=>num(x.r));const pk=p.kg&&p.kg[n],ls=f&&pk?(l.e.s||[]).filter(x=>num(x.r)).map(x=>({k:num(x.k),r:0})):null;return {n,s:ls&&ls.length?ls:f?[{k:num(f.k),r:num(f.r)}]:pk?pk.map(k=>({k,r:0})):[{k:0,r:0}],note:''}});
  sess[id]={kind:'s',c:c.id,d:day,date:today(),t:Date.now(),ex};
  save(id,true);return id;
 }
@@ -317,7 +324,7 @@ function setRow(e,j){
 function exCard(x,e,i){
  const l=lastEx(x.c,e.n,view.sid,x.date);
  return `<section class="card ex" data-i="${i}"><h3>${esc(e.n)}</h3>
- <div class="last">${l?`Prošli put (${fD(l.s.date)}): ${esc(setsTxt(l.e))} — ${fmt(exVol(l.e))} kg`:'Prvi put — nema prošlog unosa'}</div>${hint(l)}
+ <div class="last">${l?`Prošli put (${fD(l.s.date)}): ${esc(setsTxt(l.e))} — ${fmt(exVol(l.e))} kg`:(e.s.length>1&&e.s.some(z=>num(z.k))?'Prvi put — početne kilaže iz plana. Ako je lako ili teško, promijeni s − / +.':'Prvi put — nema prošlog unosa')}</div>${hint(l)}
  <div class="heads"><span></span><span>kg</span><span>ponavljanja</span><span></span></div>
  <div class="sets">${e.s.map((s,j)=>setRow(e,j)).join('')}</div>
  <button class="add" data-a="addset">+ Dodaj seriju</button>
