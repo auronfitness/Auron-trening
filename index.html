@@ -60,6 +60,10 @@ main{max-width:760px;margin:0 auto;padding:16px 12px 190px}
 .step input{width:100%;height:56px;border:0;background:transparent;text-align:center;font-family:"Saira Semi Condensed";font-weight:700;font-size:28px;padding:0}
 .set .x{height:44px;color:var(--mute);font-size:22px;border-radius:8px}
 .setvol{grid-column:2/4;text-align:right;font-size:13px;color:var(--mute);margin:-6px 0 4px}
+.setft{grid-column:1/5;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 2px}
+.setft .setvol{margin:0}
+.rtb{min-height:40px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--acc);font-weight:600;font-size:14px}
+.rtb:active{background:var(--line)}
 .exfoot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .exfoot .big{font-size:26px;font-weight:700}
 .delta{font-size:14px;font-weight:600}
@@ -293,13 +297,14 @@ function hint(l){
  if(s.some(x=>num(x.r)<6))return '<span class="tag down">↓ Bilo je ispod 6 — smanji kilažu</span>';
  return '';
 }
+const rest=n=>/rdl|mrtvo|hack|goblet|čučanj|cucanj|hip thrust|leg press/i.test(n||'')?120:60;
 function setRow(e,j){
  const s=e.s[j];
  return `<div class="set" data-j="${j}"><div class="n">${j+1}</div>
  <div class="step"><button data-a="kg-" aria-label="Manje kg">−</button><input inputmode="decimal" data-f="k" value="${num(s.k)?fin(num(s.k)):''}" placeholder="0" aria-label="Kilaža serije ${j+1}"><button data-a="kg+" aria-label="Više kg">+</button></div>
  <div class="step"><button data-a="r-" aria-label="Manje ponavljanja">−</button><input inputmode="numeric" data-f="r" value="${num(s.r)||''}" placeholder="0" aria-label="Ponavljanja serije ${j+1}"><button data-a="r+" aria-label="Više ponavljanja">+</button></div>
  <button class="x" data-a="del" aria-label="Obriši seriju">×</button>
- <div class="setvol" data-sv>${vol(s)?fmt(vol(s))+' kg':''}</div></div>`;
+ <div class="setft"><button class="rtb" data-a="rt" data-s="${rest(e.n)}">⏱ Odmor ${mmss(rest(e.n))}</button><span class="setvol" data-sv>${vol(s)?fmt(vol(s))+' kg':''}</span></div></div>`;
 }
 function exCard(x,e,i){
  const l=lastEx(x.c,e.n,view.sid,x.date);
