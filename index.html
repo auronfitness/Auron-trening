@@ -354,8 +354,17 @@ function rtHtml(){
  return `<div class="tmr${RT.done?' done':''}"><span class="tt">${RT.done?'Nova serija!':'Odmor'}</span><button class="tb" data-a="rt" data-s="60">⏱ 1:00</button></div>`;
 }
 function rtDraw(){const w=document.getElementById('rtw');if(w)w.innerHTML=rtHtml()}
+function rtWav(){const sr=22050,seg=[[.28,1],[.14,0],[.28,1],[.14,0],[.5,1]],n=Math.round(seg.reduce((a,x)=>a+x[0],0)*sr),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ let i=0;for(const [d,on] of seg){const m=Math.round(d*sr);for(let j=0;j<m&&i<n;j++,i++){const env=on?Math.min(1,j/200,(m-j)/400):0;v.setInt16(44+i*2,on?Math.round(Math.sin(2*Math.PI*1000*j/sr)*env*30000):0,true)}}
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function rtUnlock(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!RT.au){RT.au=new Audio(rtWav());RT.au.preload='auto'}const a=RT.au;if(!RT.ok){a.muted=true;const p=a.play();const f=()=>{a.pause();a.currentTime=0;a.muted=false;RT.ok=true};p&&p.then?p.then(f,()=>{a.muted=false}):f()}}catch(e){}
+}
 function rtBeep(){
- try{const c=RT.ac;if(c){const t=c.currentTime;[0,.4,.8].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.5,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.3);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.35)})}}catch(e){}
+ try{if(RT.au&&RT.ok){RT.au.currentTime=0;RT.au.muted=false;const p=RT.au.play();if(p&&p.catch)p.catch(()=>{});try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}return}}catch(e){}
+ try{const c=RT.ac;if(c){const t=c.currentTime;[0,.4,.8].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(1,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.3);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.35)})}}catch(e){}
  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
 }
 function rtTick(){
@@ -366,6 +375,7 @@ function rtTick(){
 }
 function rtAct(a,b){
  if(a==='rt'){
+  rtUnlock();
   try{if(!RT.ac){const C=window.AudioContext||window.webkitAudioContext;if(C)RT.ac=new C()}if(RT.ac){RT.ac.resume&&RT.ac.resume();const o=RT.ac.createOscillator(),g=RT.ac.createGain();g.gain.value=0;o.connect(g);g.connect(RT.ac.destination);o.start();o.stop(RT.ac.currentTime+.01)}}catch(e){}
   RT.end=Date.now()+(+b.dataset.s||60)*1000;RT.done=false;clearTimeout(RT.dt);
  }else if(a==='rtp'){if(RT.end)RT.end+=15000}
