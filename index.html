@@ -241,7 +241,7 @@ function render(){
 }
 function chips(){
  const c=client();if(solo)return '';
- return `<div class="chips">${clients().map(k=>`<button class="chip" data-a="cl" data-id="${esc(k.id)}" aria-pressed="${k.id===c.id}">${esc(k.name)}</button>`).join('')}<button class="chip" data-a="newcl">+ Klijent</button><button class="chip" data-a="rencl">Preimenuj</button></div>`;
+ return `<div class="chips">${clients().map(k=>`<button class="chip" data-a="cl" data-id="${esc(k.id)}" aria-pressed="${k.id===c.id}">${esc(k.name)}</button>`).join('')}<button class="chip" data-a="newcl">+ Klijent</button><button class="chip" data-a="rencl">Preimenuj</button><button class="chip" data-a="delcl">Obriši</button></div>`;
 }
 function renderLogin(){
  head('Auron Trening','Prijava trenera');barwrap.innerHTML='';
@@ -404,6 +404,8 @@ document.addEventListener('click',ev=>{
  if(a==='cy'){view.cy=+b.dataset.i;return render()}
  if(a==='cl'){cur=b.dataset.id;try{localStorage.setItem('trening-klijent',cur)}catch(e){}return render()}
  if(a==='newcl'){document.getElementById('newcl').innerHTML=`<div class="card"><label for="ncn">Ime klijenta</label><p class="muted" style="font-size:14px;margin:0">Dobiva kopiju plana od ${esc(client().name)}, koju onda možeš urediti.</p><div class="field"><input id="ncn" autocomplete="off"><button class="btn" data-a="addcl">Dodaj</button></div></div>`;return document.getElementById('ncn').focus()}
+ if(a==='delcl'){const c=client();document.getElementById('newcl').innerHTML=clients().length<2?`<div class="card"><p class="muted" style="margin:0">Ne možeš obrisati jedinog klijenta.</p></div>`:`<div class="card"><p style="margin:0 0 6px;font-size:18px"><b>Obrisati klijenta ${esc(c.name)}?</b></p><p class="muted" style="margin:0 0 12px;font-size:15px">Brišu se plan i svi treninzi ovog klijenta, a njegov link prestaje raditi. Ovo se ne može vratiti.</p><div class="btns"><button class="btn" style="background:var(--down);color:#fff;border-color:var(--down)" data-a="delclok">Obriši ${esc(c.name)}</button><button class="btn ghost" data-a="home">Odustani</button></div></div>`;return}
+ if(a==='delclok'){ensureCfg();if(cfg.clients.length<2)return;const k=cfg.clients.find(x=>x.id===client().id);if(!k)return;const tok=k.tok;cfg.clients=cfg.clients.filter(x=>x!==k);for(const[sid,v]of Object.entries(sess))if(v&&v.c===k.id){if(fs&&tok&&mode==='trainer')fs.doc('c/'+tok+'/s/'+sid).delete().catch(()=>{});delete sess[sid]}if(tok&&subs[tok]){subs[tok]();delete subs[tok]}if(fs&&tok&&mode==='trainer')fs.doc('c/'+tok).delete().catch(()=>{});cur=cfg.clients[0].id;try{localStorage.setItem('trening-klijent',cur)}catch(e){}save('cfg',true);return go({v:'home'})}
  if(a==='rencl'){document.getElementById('newcl').innerHTML=`<div class="card"><label for="rn">Novo ime za ${esc(client().name)}</label><div class="field"><input id="rn" autocomplete="off" value="${esc(client().name)}"><button class="btn" data-a="savren">Spremi</button></div></div>`;return document.getElementById('rn').focus()}
  if(a==='savren'){const n=document.getElementById('rn').value.trim();if(!n)return;const id=client().id;ensureCfg();cfg.clients.find(k=>k.id===id).name=n;save('cfg',true);return render()}
  if(a==='addcl'){const n=document.getElementById('ncn').value.trim();if(!n)return;ensureCfg();const id='k'+Date.now().toString(36);cfg.clients.push({id,name:n,plans:clone(client().plans)});cur=id;try{localStorage.setItem('trening-klijent',cur)}catch(e){}save('cfg',true);return render()}
