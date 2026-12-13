@@ -244,7 +244,7 @@ async function startFb(){
  let authOk=false;setTimeout(()=>{if(!authOk&&view.v!=='work'){mode='login';view={v:'login'};render();const m=document.getElementById('lmsg');if(m)m.textContent='Oblak se sporo javlja. Ako ne prođe, potpuno zatvori Safari i otvori ponovo.'}},8000);
  firebase.auth().onAuthStateChanged(u=>{authOk=true;
   if(!u){mode='login';view={v:'login'};render();return}
-  uid=u.uid;me=u.email||'';mode='trainer';solo=null;if(view.v==='login')view={v:'home'};sync('Povezujem…');
+  uid=u.uid;me=u.email||'';mode='trainer';solo=null;if(view.v==='login'){view={v:'home'};const ae=document.activeElement;if(ae&&ae.blur)ae.blur();render()}sync('Povezujem…');
   fs.doc('t/'+uid).onSnapshot(d=>{
    if(!d.exists){if(d.metadata.fromCache)return;ready=true;ensureToks();save('cfg',true);for(const id in sess)if(sess[id].kind==='s')save(id,true);return}
    if(!dirty.cfg){const dd=d.data();cfg={clients:clone(dd.clients||[]),seeded:dd.seeded||(dd.clients||[]).some(k=>k.id==='mia')?(dd.seeded||['mia']):[]};const before=JSON.stringify(cfg);clients();if(ensureToks()||JSON.stringify(cfg)!==before){ready=true;save('cfg',true)}}
