@@ -160,10 +160,17 @@ const MIA2_KG={
  C:{'Leg press':[40,40,50,60],'Lat pulldown':[15,20,25,30],'Kosi bench bučice':[6,6,7,7],'Nožna fleksija':[25,25,25,25],'Nožna ekstenzija':[15,15,15,15],'Listovi':[20,30,30,30]}
 };
 for(const d in MIA2_KG)MIA2[d].kg=MIA2_KG[d];
+const MATE={
+ A:{l:'Trening A',dan:'Ponedjeljak',x:['Leg press','Lat pulldown','Chest press sprava','Sjedeće veslanje sajla','Face pull','Dead bug (po strani)']},
+ B:{l:'Trening B',dan:'Srijeda',x:['Goblet čučanj do klupe','Jednoručno veslanje bučicom','Kosi bench bučice (30°)','Glute bridge / hip thrust','Stražnji fly','Bird dog (po strani)']},
+ C:{l:'Trening C',dan:'Petak',x:['RDL bučice','Zgib na spravi s pomoći','Potisak ramena sprava','Step-up na klupu (po nozi)','Pallof press (po strani)','Bočni plank (s, po strani)']}
+};
+const MATE_ZAG='Bicikl 5 min umjereno + mobilnost: mačka–krava ×10, rotacije prsne kralježnice ×8/str., otvaranje prsnog koša na zidu ×10, istezanje pregibača kuka 30 s/str. Prije svake vježbe jedna lagana serija.';
+const MATE_NAP='Tj. 1–2: 3 serije, lagano, učiš tehniku. Od 3. tj.: 4 × 10–15. Ne do otkaza – 2–3 ponavljanja u rezervi. Izdahni pri naporu, ne zadržavaj dah. Kad napraviš 15 u svim serijama → malo veća kilaža. Odmor 60–90 s. Na kraju 8–10 min bicikl/veslač umjerenim tempom.';
 // Gotovi klijenti: dodaju se treneru jednom, nakon toga ih uređuje u aplikaciji
 const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF},{id:'ivana',name:'Ivana Ron.',plans:IVANA,nap:IVANA_NAP}];
 // Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
-const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
+const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'mate-v1',c:'mate',name:'Mate Perković',set:MATE,nap:MATE_NAP,zag:MATE_ZAG,mk:1},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
 const KG=2.5;
 const app=document.getElementById('app'),barwrap=document.getElementById('barwrap');
