@@ -45,6 +45,8 @@ main{max-width:760px;margin:0 auto;padding:16px 12px 190px}
 .hist button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);min-height:56px;text-align:left}
 .hist .d{font-weight:600}.hist .m{color:var(--mute);font-size:14px}
 .hist .v{font-family:"Saira Semi Condensed";font-size:22px;font-weight:700;white-space:nowrap}
+.datebox{font-size:22px;font-weight:700;margin:0 0 14px;color:var(--acc)}
+.dates{font-size:14px;color:var(--mute);margin:6px 0 0;line-height:1.5}
 .rule{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px;margin:0 0 14px}
 .rule.zag{border-left:4px solid #a89d45}
 .ex h3{margin:0;font-size:24px;line-height:1.1}
@@ -199,6 +201,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const clone=o=>JSON.parse(JSON.stringify(o));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fD=s=>{const p=String(s||'').split('-');return p.length===3?(+p[2])+'. '+(+p[1])+'.':''};
+const DANI=['Nedjelja','Ponedjeljak','Utorak','Srijeda','Četvrtak','Petak','Subota'];
+const fDan=s=>{const p=String(s||'').split('-');if(p.length!==3)return '';const d=new Date(+p[0],+p[1]-1,+p[2]);return DANI[d.getDay()]+', '+(+p[2])+'. '+(+p[1])+'. '+p[0]+'.'};
+const dateBox=s=>s?`<div class="datebox">📅 ${esc(fDan(s))}</div>`:'';
 const fDY=s=>{const p=String(s||'').split('-');return p.length===3?(+p[2])+'. '+(+p[1])+'. '+p[0]+'.':''};
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0};
 const fmt=n=>(Math.round(n*10)/10).toLocaleString('hr-HR');
@@ -324,7 +329,7 @@ function renderHome(){
  app.innerHTML=chips()+`<div id="newcl"></div>`+(solo||mode==='client'?'':pairsOf(c.id).map(P=>`<button class="btn wide" style="margin:0 0 12px" data-a="pair" data-p="${esc(P.id)}">👥 Kružni u paru · ${esc(P.name)}</button>`).join(''))+Object.entries(c.plans).map(([k,p])=>{
   const ls=list(c.id,k);const open=ls.find(s=>s.date===t);
   const l=ls.find(s=>!s.abs);
-  return `<section class="card plan"><h2>${esc(p.l)}</h2><div class="meta">${esc(p.dan||'')}${l?` · zadnji put ${fD(l.date)}, ${fmt(sVol(l))} kg`:' · još nije odrađen'}</div>
+  return `<section class="card plan"><h2>${esc(p.l)}</h2><div class="meta">${esc(p.dan||'')}${l?` · zadnji put ${fD(l.date)}, ${fmt(sVol(l))} kg`:' · još nije odrađen'}</div>${(()=>{const dd=ls.filter(s=>!s.abs).slice(0,12).map(s=>fD(s.date));return dd.length?`<div class="dates">Odrađeno: ${dd.join(' · ')}${ls.filter(s=>!s.abs).length>12?' …':''}</div>`:''})()}
   <ol>${p.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
   <div class="btns"><button class="btn" data-a="start" data-d="${esc(k)}">${open?'Nastavi današnji':'Započni trening'}</button>${solo?'':`<button class="btn ghost" data-a="edit" data-d="${esc(k)}">Uredi vježbe</button>`}</div></section>`}).join('')
  +(()=>{const cs=cycles(c.id),n=cs.length?cs[cs.length-1].length:0;return `<button class="btn ghost wide" data-a="prog">${n===12?'Ciklus od 12 treninga gotov — pogledaj napredak':`Napredak · ciklus ${n}/12 treninga`}</button>`})()
@@ -398,7 +403,7 @@ function renderWork(){
  head(`${p.l} · ${c.name}`,`<span id="sync">${esc(syncTxt)}</span>`,true);
  if(x.abs){barwrap.innerHTML='';app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px;font-size:26px">${esc(c.name)} nije došao</h2><p class="muted" style="margin:0 0 12px">${fDY(x.date)} · ${esc(p.l)}. Ne ulazi u napredak ni u ciklus.</p><div class="btns"><button class="btn" data-a="att" data-sid="${esc(view.sid)}">Ipak je došao</button></div></div><button class="danger" data-a="delsess">Obriši ovaj unos</button>`;return}
  const row=document.querySelector('header .row');const di=document.createElement('input');di.type='date';di.value=x.date;di.dataset.f='date';di.setAttribute('aria-label','Datum treninga');row.append(di);
- app.innerHTML=(c.zag?`<div class="rule zag"><b>Zagrijavanje</b><br>${esc(c.zag).replace(/\n/g,'<br>')}</div>`:'')+(c.nap?`<div class="rule">${esc(c.nap)}</div>`:'')+x.ex.map((e,i)=>exCard(x,e,i)).join('')
+ app.innerHTML=dateBox(x.date)+(c.zag?`<div class="rule zag"><b>Zagrijavanje</b><br>${esc(c.zag).replace(/\n/g,'<br>')}</div>`:'')+(c.nap?`<div class="rule">${esc(c.nap)}</div>`:'')+x.ex.map((e,i)=>exCard(x,e,i)).join('')
  +`<div class="card"><label for="nx">Dodaj vježbu u ovaj trening</label><div class="field"><input id="nx" placeholder="Naziv vježbe"><button class="btn" data-a="addex">Dodaj</button></div></div>
  <button class="danger" data-a="delsess">Obriši ovaj trening</button>`;
  barwrap.innerHTML=`<div class="bar"><div id="rtw">${rtHtml()}</div><div class="row"><div class="tot"><small>Ukupni volumen treninga</small><b id="tot">${fmt(sVol(x))} kg</b> <span id="totd"></span></div><button class="btn" data-a="home">Završi</button></div></div>`;
@@ -487,7 +492,7 @@ function renderPwork(){
  const here=xs.filter(o=>!o.x.abs),n=Math.max(0,...here.map(o=>o.x.ex.length));
  let st='';for(let r=0;r<2;r++){st+=`<h2 class="sect" style="font-size:28px;color:var(--acc);margin-top:${r?40:16}px">${r+1}. krug</h2>`;for(let i=0;i<n;i++){const cards=here.filter(o=>o.x.ex[i]).map(o=>exCard(o.x,o.x.ex[i],i,o.id,cname(o.x.c),r?[2,99]:[0,2])).join('');if(cards)st+=`<h2 class="sect">${r+1}. krug · Stanica ${i+1}</h2>`+cards}}
  const nb=here.map(o=>{const c=clients().find(k=>k.id===o.x.c)||{};return `<div class="rule"><b>${esc(c.name||'')}</b><textarea class="nbox" data-f="cnap" data-cid="${esc(o.x.c)}" placeholder="Napomena (po želji)…" rows="2">${esc(c.nap||'')}</textarea></div>`}).join('');
- app.innerHTML=att+(here.length?nb+st:`<div class="card"><p class="muted" style="margin:0">Nitko nije označen kao prisutan.</p></div>`);
+ app.innerHTML=dateBox(view.date)+att+(here.length?nb+st:`<div class="card"><p class="muted" style="margin:0">Nitko nije označen kao prisutan.</p></div>`);
  barwrap.innerHTML=`<div class="bar"><div id="rtw">${rtHtml()}</div><div class="row"><div class="tot"><small>Volumen treninga</small><b id="tot" style="font-size:20px;line-height:1.2"></b></div><button class="btn" data-a="pair" data-p="${esc(P.id)}">Završi</button></div></div>`;
  updTot();
 }
