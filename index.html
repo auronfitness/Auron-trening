@@ -136,19 +136,19 @@ input[type=date]{min-height:44px;border-radius:10px;border:0;padding:0 10px;font
 {
 const DEF={
  A:{l:'Trening A',dan:'Ponedjeljak',x:['Negativni zgib (pon/s)','Hex bar čučanj','Hip thrust','Statični iskorak (po nozi)','Vertikalni potisak bučice','Abdukcija ramena']},
- B:{l:'Trening B',dan:'Srijeda',x:['Mrtvo dizanje','Lat pulldown','Leg press','Abdukcija kuka sprava','Fly','Stražnji fly']},
+ B:{l:'Trening B',dan:'Srijeda',x:['Mrtvo dizanje','Lat pulldown','Leg press','Fly','Stražnji fly']},
  C:{l:'Trening C',dan:'Petak',x:['Neg. zgib + izdržaj (pon/s)','RDL','Hip thrust','Iskorak s deficitom (po nozi)','Jednoručno veslanje','Abdukcija ramena']}
 };
 const COL={A:'#a89d45',B:'#4f8fd0',C:'#d0703f'};const colOf=d=>COL[d]||'#8a8c8f';
 const JURA={
  A:{l:'Trening A',dan:'Ponedjeljak',x:['Negativni zgib (pon/s)','Goblet čučanj na klupu','Hip thrust','Glute bridge 1 noga','Sjedeći potisak bučice','Abdukcija ramena']},
- B:{l:'Trening B',dan:'Srijeda',x:['Hip thrust (2 s pauza gore)','Lat pulldown','Leg press (stopala visoko)','Abdukcija kuka sprava','Fly','Stražnji fly']},
- C:{l:'Trening C',dan:'Petak',x:['Neg. zgib + izdržaj (pon/s)','Hip thrust','Leg press 1 noga','Abdukcija kuka sprava','Veslanje buč. prsa na klupi','Abdukcija ramena']}
+ B:{l:'Trening B',dan:'Srijeda',x:['Hip thrust (2 s pauza gore)','Lat pulldown','Leg press (stopala visoko)','Fly','Stražnji fly']},
+ C:{l:'Trening C',dan:'Petak',x:['Neg. zgib + izdržaj (pon/s)','Hip thrust','Leg press 1 noga','Veslanje buč. prsa na klupi','Abdukcija ramena']}
 };
 const IVANA={
  A:{l:'Trening A',dan:'Ponedjeljak',x:['Goblet čučanj potpomognuti','Lat pulldown','Fleksija nogu sprava','Vertikalni potisak bučice sjedeći','Abdukcija ramena','Dead bug (po strani)']},
  B:{l:'Trening B',dan:'Srijeda',x:['RDL','Veslanje sprava','Hack čučanj','Fly','Stražnji fly','Podizanje nogu s klupe (savijena koljena)']},
- C:{l:'Trening C',dan:'Petak',x:['Goblet čučanj na kosini','Lat pulldown','Glute bridge','Ekstenzija nogu','Abdukcija kuka sprava','Triceps sajla']}
+ C:{l:'Trening C',dan:'Petak',x:['Goblet čučanj na kosini','Lat pulldown','Glute bridge','Ekstenzija nogu','Triceps sajla']}
 };
 const IVANA_ZAG='Zračni bicikl 3–5 min (ujutro 5), tempo da možeš normalno pričati, ne zadihana.';
 const IVANA_NAP='Odmor između serija 1 min (po potrebi +15 s na timeru), između vježbi 1–2 min. · Uto/čet kardio 30–40 min lagano, sub duža šetnja, cilj 9–10k koraka. · Carski rez: core mirno, s izdahom; kod pritiska u zdjelici ili ispupčenja trbuha smanjiti. · Goblet potpomognuti: drži se za stup/TRX.';
@@ -173,9 +173,9 @@ const MATE={
 const MATE_ZAG='Bicikl 5 min umjereno + mobilnost: mačka–krava ×10, rotacije prsne kralježnice ×8/str., otvaranje prsnog koša na zidu ×10, istezanje pregibača kuka 30 s/str. Prije svake vježbe jedna lagana serija.';
 const MATE_NAP='Tj. 1–2: 3 serije, lagano, učiš tehniku. Od 3. tj.: 4 × 10–15. Ne do otkaza – 2–3 ponavljanja u rezervi. Izdahni pri naporu, ne zadržavaj dah. Kad napraviš 15 u svim serijama → malo veća kilaža. Odmor 60–90 s. Na kraju 8–10 min bicikl/veslač umjerenim tempom.';
 const ANJA={
- A:{l:'Trening A',dan:'Ponedjeljak',x:['Leg press','Hip thrust sprava / Smith','Nožna fleksija ležeća','Prsni fly sprava (jastučići)','Abdukcija ramena sprava','Abdukcija kuka sprava','Dead bug']},
+ A:{l:'Trening A',dan:'Ponedjeljak',x:['Leg press','Nožna fleksija ležeća','Prsni fly sprava (jastučići)','Abdukcija ramena sprava','Dead bug']},
  B:{l:'Trening B',dan:'Srijeda',x:['Hack čučanj sprava','Hiperekstenzija 45° (ruke na prsima)','Nožna ekstenzija','Kickback sajla, manšeta (po nozi)','Lat pulldown *','Listovi sjedeći','Plank na podlakticama (s)']},
- C:{l:'Trening C',dan:'Petak',x:['Hip thrust sprava / Smith','Step-up na klupu uz oslonac (po nozi)','Nožna fleksija sjedeća','Adukcija kuka sprava','Stražnji fly sprava *','Triceps sajla *','Bočni plank podlaktica (s, po strani)']}
+ C:{l:'Trening C',dan:'Petak',x:['Step-up na klupu uz oslonac (po nozi)','Nožna fleksija sjedeća','Adukcija kuka sprava','Stražnji fly sprava *','Triceps sajla *','Bočni plank podlaktica (s, po strani)']}
 };
 const ANJA_ZAG='Bicikl ili traka 5 min lagano + mobilnost kukova i prsne kralježnice, glute bridge bez utega ×15. Stopala: kratko stopalo 2×10, hod na prstima 30 s. Prije prve vježbe 1–2 lagane serije.';
 const ANJA_NAP='Tj. 1–2: 3 × 10–12, 2–3 ponavljanja u rezervi. Od 3. tj.: 4 × 8–12, 1–2 u rezervi, ne do otkaza. 12 u svim serijama → veća kilaža. Odmor 1,5–2 min. * = desnom rukom tek uz odobrenje, do tada samo lijevom ili preskoči. Step-up i kickback uz oslonac, s klupe ustaj polako. Voda uz sebe, ne pregrijavaj se. Jako umorna → 2 serije po vježbi. Kardio 1–2× tjedno 30–45 min umjereno.';
@@ -191,7 +191,7 @@ const VLADO=vmPl(rot(VM_A),rot(VM_B),rot(['Hex bar čučanj'].concat(VM_C.slice(
 // Gotovi klijenti: dodaju se treneru jednom, nakon toga ih uređuje u aplikaciji
 const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF},{id:'ivana',name:'Ivana Ron.',plans:IVANA,nap:IVANA_NAP}];
 // Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
-const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'mate-v1',c:'mate',name:'Mate Perković',set:MATE,nap:MATE_NAP,zag:MATE_ZAG,mk:1},{id:'mate-v2',c:'mate',name:'Mate Perković',set:MATE},{id:'mario-v1',c:'mario',nm:/^mario/i,name:'Mario',set:MARIO,nap:'',zag:'',mk:1},{id:'vlado-v1',c:'vlado',nm:/^vlad/i,name:'Vlado',set:VLADO,nap:'',zag:'',mk:1},{id:'vm-nap-0',c:'mario',nm:/^mario/i,nap:'',zag:''},{id:'vm-nap-1',c:'vlado',nm:/^vlad/i,nap:'',zag:''},{id:'mario-goblet-1',c:'mario',nm:/^mario/i,sw:MARIO_SW},{id:'mario-list-1',c:'mario',nm:/^mario/i,ins:{B:[['Listovi sprava',99]]}},{id:'vlado-list-1',c:'vlado',nm:/^vlad/i,ins:{B:[['Listovi sprava',-1]]}},{id:'mario-list-2',c:'mario',nm:/^mario/i,mv:{B:['Listovi sprava',3]}},{id:'vlado-list-2',c:'vlado',nm:/^vlad/i,mv:{B:['Listovi sprava',2]}},{id:'par-vm-ime-1',ren:{id:'vm',name:'Vlado i Mario'}},{id:'par-vm-1',pair:{id:'vm',name:'Vlado i Mario',m:[['mario',/^mario/i],['vlado',/^vlad/i]]}},{id:'anja-v1',c:'anja',nm:/^anja/i,name:'Anja Buller',set:ANJA,nap:ANJA_NAP,zag:ANJA_ZAG,mk:1},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
+const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'mate-v1',c:'mate',name:'Mate Perković',set:MATE,nap:MATE_NAP,zag:MATE_ZAG,mk:1},{id:'mate-v2',c:'mate',name:'Mate Perković',set:MATE},{id:'mario-v1',c:'mario',nm:/^mario/i,name:'Mario',set:MARIO,nap:'',zag:'',mk:1},{id:'vlado-v1',c:'vlado',nm:/^vlad/i,name:'Vlado',set:VLADO,nap:'',zag:'',mk:1},{id:'vm-nap-0',c:'mario',nm:/^mario/i,nap:'',zag:''},{id:'vm-nap-1',c:'vlado',nm:/^vlad/i,nap:'',zag:''},{id:'mario-goblet-1',c:'mario',nm:/^mario/i,sw:MARIO_SW},{id:'mario-list-1',c:'mario',nm:/^mario/i,ins:{B:[['Listovi sprava',99]]}},{id:'vlado-list-1',c:'vlado',nm:/^vlad/i,ins:{B:[['Listovi sprava',-1]]}},{id:'mario-list-2',c:'mario',nm:/^mario/i,mv:{B:['Listovi sprava',3]}},{id:'vlado-list-2',c:'vlado',nm:/^vlad/i,mv:{B:['Listovi sprava',2]}},{id:'par-vm-ime-1',ren:{id:'vm',name:'Vlado i Mario'}},{id:'par-vm-1',pair:{id:'vm',name:'Vlado i Mario',m:[['mario',/^mario/i],['vlado',/^vlad/i]]}},{id:'anja-v1',c:'anja',nm:/^anja/i,name:'Anja Buller',set:ANJA,nap:ANJA_NAP,zag:ANJA_ZAG,mk:1},{id:'anja-v2',c:'anja',nm:/^anja/i,set:ANJA},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
 const KG=2.5;
 const app=document.getElementById('app'),barwrap=document.getElementById('barwrap');
