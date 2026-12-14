@@ -48,6 +48,10 @@ main{max-width:760px;margin:0 auto;padding:16px 12px 190px}
 .rule{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px;margin:0 0 14px}
 .rule.zag{border-left:4px solid #a89d45}
 .ex h3{margin:0;font-size:24px;line-height:1.1}
+.who{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 2px}
+.att{display:flex;gap:8px;flex-wrap:wrap}.att .chip{flex:1 1 140px}
+.chip.no{border-color:var(--down);color:var(--down)}
+.stn{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.stn b{font-family:'Saira Semi Condensed';color:var(--acc);min-width:20px}.stn span{flex:1}
 .last{color:var(--mute);font-size:14px;margin:4px 0 0}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;margin-top:6px}
 .tag.up{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}
@@ -167,10 +171,20 @@ const MATE={
 };
 const MATE_ZAG='Bicikl 5 min umjereno + mobilnost: mačka–krava ×10, rotacije prsne kralježnice ×8/str., otvaranje prsnog koša na zidu ×10, istezanje pregibača kuka 30 s/str. Prije svake vježbe jedna lagana serija.';
 const MATE_NAP='Tj. 1–2: 3 serije, lagano, učiš tehniku. Od 3. tj.: 4 × 10–15. Ne do otkaza – 2–3 ponavljanja u rezervi. Izdahni pri naporu, ne zadržavaj dah. Kad napraviš 15 u svim serijama → malo veća kilaža. Odmor 60–90 s. Na kraju 8–10 min bicikl/veslač umjerenim tempom.';
+// Mario + Vlado: kružni u paru. Vlado kreće od 2. vježbe, pa mu je zadnja ona koja je Mariju prva. Mario: bez hip hingea (leđa).
+const VM_A=['Hack čučanj','Lat pulldown','Smith bench','Nožna fleksija sprava','Abdukcija ramena','Triceps sajla'];
+const VM_B=['Leg press','Veslanje sprava','Vertikalni potisak Smith','Nožna ekstenzija sprava','Prsni fly','Biceps sajla'];
+const VM_C=['Potpomognuti čučanj','Lat pulldown','Kosi bench bučice','Nožna fleksija sprava','Vertikalni potisak bučice','Stražnji fly'];
+const rot=a=>a.slice(1).concat(a[0]);
+const vmPl=(a,b,c)=>({A:{l:'Trening A',dan:'Kružni u paru',x:a},B:{l:'Trening B',dan:'Kružni u paru',x:b},C:{l:'Trening C',dan:'Kružni u paru',x:c}});
+const MARIO=vmPl(VM_A,VM_B,VM_C);
+const VLADO=vmPl(rot(VM_A),rot(VM_B),rot(['Hex bar čučanj'].concat(VM_C.slice(1))));
+const VM_NAP='Kružni: 2 serije zaredom na vježbi (odmor ~1 min), pa iduća vježba. Cijeli krug 2× = 4 serije po vježbi. 8–12 pon., 1–2 ponavljanja u rezervi, ne do otkaza. Kad sve 4 serije prođu 12 → +2,5 kg. Umoran nakon posla: samo 1 krug, iste kilaže.';
+const MARIO_NAP=VM_NAP+' Leđa: bez hip hingea (nema mrtvog dizanja ni RDL-a), leđa neutralna, sve u bezbolnom opsegu.';
 // Gotovi klijenti: dodaju se treneru jednom, nakon toga ih uređuje u aplikaciji
 const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF},{id:'ivana',name:'Ivana Ron.',plans:IVANA,nap:IVANA_NAP}];
 // Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
-const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'mate-v1',c:'mate',name:'Mate Perković',set:MATE,nap:MATE_NAP,zag:MATE_ZAG,mk:1},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
+const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'mate-v1',c:'mate',name:'Mate Perković',set:MATE,nap:MATE_NAP,zag:MATE_ZAG,mk:1},{id:'mario-v1',c:'mario',nm:/^mario/i,name:'Mario',set:MARIO,nap:MARIO_NAP,mk:1},{id:'vlado-v1',c:'vlado',nm:/^vlad/i,name:'Vlado',set:VLADO,nap:VM_NAP,mk:1},{id:'par-vm-1',pair:{id:'vm',name:'Mario + Vlado',m:[['mario',/^mario/i],['vlado',/^vlad/i]]}},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
 const KG=2.5;
 const app=document.getElementById('app'),barwrap=document.getElementById('barwrap');
@@ -204,13 +218,13 @@ const clients=()=>{
  if(!(cfg&&cfg.clients&&cfg.clients.length))cfg={clients:[{id:'marta',name:'Marta',plans:clone(DEF)}],seeded:[]};
  const l=cfg.clients;for(const k of l)if(k.id==='marta'&&/^test ?1$/i.test(k.name))k.name='Marta';
  if(mode!=='client'){if(!cfg.seeded)cfg.seeded=cfg.miaSeed?['mia']:[];delete cfg.miaSeed;for(const p of PRESETS)if(!cfg.seeded.includes(p.id)){cfg.seeded.push(p.id);if(!l.some(k=>k.id===p.id))l.push(clone(p))}
-  for(const pt of PATCHES)if(!cfg.seeded.includes(pt.id)){cfg.seeded.push(pt.id);let k=l.find(k=>k.id===pt.c);if(!k&&pt.mk&&pt.set){k={id:pt.c,name:pt.name,plans:clone(pt.set)};l.push(k)}if(k&&pt.set)k.plans=clone(pt.set);if(k&&pt.nap!=null)k.nap=pt.nap;if(k&&pt.zag!=null)k.zag=pt.zag;if(k&&pt.kg)for(const d in pt.kg)if(k.plans[d])k.plans[d].kg=clone(pt.kg[d]);if(k&&pt.name)k.name=pt.name;if(k&&pt.add)for(const d in pt.add){const pl=k.plans[d];if(pl)for(const n of pt.add[d])if(!pl.x.includes(n))pl.x.push(n)}}}
- if(mode!=='client'&&!cfg.seeded.includes('rule-nap-1')){cfg.seeded.push('rule-nap-1');for(const k of l)k.nap=k.id==='mia'?'':(k.nap&&k.nap.includes(RULE)?k.nap:RULE+(k.nap?' '+k.nap:''))}
+  for(const pt of PATCHES)if(!cfg.seeded.includes(pt.id)){cfg.seeded.push(pt.id);if(pt.pair){const P=pt.pair;cfg.pairs=cfg.pairs||[];if(!cfg.pairs.some(x=>x.id===P.id)){const m=P.m.map(([id,re])=>{const k=l.find(k=>k.id===id)||l.find(k=>re.test(k.name));return k&&k.id}).filter(Boolean);if(m.length>1)cfg.pairs.push({id:P.id,name:P.name,m})}continue}let k=l.find(k=>k.id===pt.c)||(pt.nm&&l.find(k=>pt.nm.test(k.name)));if(!k&&pt.mk&&pt.set){k={id:pt.c,name:pt.name,plans:clone(pt.set)};l.push(k)}if(k&&pt.set)k.plans=clone(pt.set);if(k&&pt.nap!=null)k.nap=pt.nap;if(k&&pt.zag!=null)k.zag=pt.zag;if(k&&pt.kg)for(const d in pt.kg)if(k.plans[d])k.plans[d].kg=clone(pt.kg[d]);if(k&&pt.name)k.name=pt.name;if(k&&pt.add)for(const d in pt.add){const pl=k.plans[d];if(pl)for(const n of pt.add[d])if(!pl.x.includes(n))pl.x.push(n)}}}
+ if(mode!=='client'&&!cfg.seeded.includes('rule-nap-1')){cfg.seeded.push('rule-nap-1');for(const k of l)if(k.id!=='mario'&&k.id!=='vlado')k.nap=k.id==='mia'?'':(k.nap&&k.nap.includes(RULE)?k.nap:RULE+(k.nap?' '+k.nap:''))}
  return l};
 const client=()=>clients().find(c=>c.id===(solo||cur))||clients()[0];
 const ensureCfg=()=>{if(!cfg||!cfg.clients||!cfg.clients.length)cfg={clients:clone(clients())}};
 const list=(cid,day)=>Object.entries(sess).map(([id,s])=>({id,...s})).filter(s=>s.c===cid&&(!day||s.d===day)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.t||0)-(a.t||0));
-function cycles(cid){const ss=list(cid).slice().reverse(),o=[];for(let i=0;i<ss.length;i+=12)o.push(ss.slice(i,i+12));return o}
+function cycles(cid){const ss=list(cid).filter(s=>!s.abs).slice().reverse(),o=[];for(let i=0;i<ss.length;i+=12)o.push(ss.slice(i,i+12));return o}
 function lastEx(cid,name,exceptId,before){
  for(const s of list(cid)){if(s.id===exceptId)continue;if(before&&(s.date||'')>before)continue;const e=(s.ex||[]).find(e=>e.n===name&&(e.s||[]).some(x=>num(x.r)));if(e)return {s,e}}
  return null}
@@ -228,12 +242,12 @@ function save(id,now){lsSave();dirty[id]=1;clearTimeout(tm[id]);if(fs)sync('Spre
 function flush(id){
  if(!fs||!ready||!dirty[id])return;dirty[id]=0;
  let p;
- if(id==='cfg'){if(mode!=='trainer')return;ensureToks();const b=fs.batch();b.set(fs.doc('t/'+uid),{clients:clone(cfg.clients),seeded:cfg.seeded||[]});for(const k of cfg.clients)b.set(fs.doc('c/'+k.tok),{i:k.id,n:k.name,p:clone(k.plans),a:k.nap||'',z:k.zag||'',o:uid});p=b.commit();for(const k of cfg.clients)subSess(k.tok)}
+ if(id==='cfg'){if(mode!=='trainer')return;ensureToks();const b=fs.batch();b.set(fs.doc('t/'+uid),{clients:clone(cfg.clients),seeded:cfg.seeded||[],pairs:clone(cfg.pairs||[])});for(const k of cfg.clients)b.set(fs.doc('c/'+k.tok),{i:k.id,n:k.name,p:clone(k.plans),a:k.nap||'',z:k.zag||'',o:uid});p=b.commit();for(const k of cfg.clients)subSess(k.tok)}
  else{const v=sess[id],tok=v?tokOf(v.c):delTok[id];if(!tok)return;const ref=fs.doc('c/'+tok+'/s/'+id);p=v?ref.set(clone(v)):ref.delete()}
  p.then(()=>{if(!Object.values(dirty).some(Boolean))sync('Spremljeno u oblak ✓')},e=>{sync(e&&e.code==='permission-denied'?'Spremanje odbijeno — javi treneru':'Greška pri spremanju, pokušavam ponovno…');if(!(e&&e.code==='permission-denied')){dirty[id]=1;setTimeout(()=>flush(id),5000)}});
 }
-const keep=id=>dirty[id]||(view.v==='work'&&view.sid===id);
-let rT;function soon(){clearTimeout(rT);rT=setTimeout(()=>{const ae=document.activeElement;if(view.v!=='work'&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))render()},60)}
+const keep=id=>dirty[id]||(view.v==='work'&&view.sid===id)||(view.v==='pwork'&&(view.sids||[]).includes(id));
+let rT;function soon(){clearTimeout(rT);rT=setTimeout(()=>{const ae=document.activeElement;if(view.v!=='work'&&view.v!=='pwork'&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))render()},60)}
 function subSess(tok){
  if(subs[tok]||!fs)return;
  subs[tok]=fs.collection('c/'+tok+'/s').onSnapshot(q=>{
@@ -255,7 +269,7 @@ async function startFb(){
   uid=u.uid;me=u.email||'';mode='trainer';solo=null;if(view.v==='login'){view={v:'home'};const ae=document.activeElement;if(ae&&ae.blur)ae.blur();render()}sync('Povezujem…');
   fs.doc('t/'+uid).onSnapshot(d=>{
    if(!d.exists){if(d.metadata.fromCache)return;ready=true;ensureToks();save('cfg',true);for(const id in sess)if(sess[id].kind==='s')save(id,true);return}
-   if(!dirty.cfg){const dd=d.data();cfg={clients:clone(dd.clients||[]),seeded:dd.seeded||(dd.clients||[]).some(k=>k.id==='mia')?(dd.seeded||['mia']):[]};const before=JSON.stringify(cfg);clients();if(ensureToks()||JSON.stringify(cfg)!==before){ready=true;save('cfg',true)}}
+   if(!dirty.cfg){const dd=d.data();cfg={pairs:clone(dd.pairs||[]),clients:clone(dd.clients||[]),seeded:dd.seeded||(dd.clients||[]).some(k=>k.id==='mia')?(dd.seeded||['mia']):[]};const before=JSON.stringify(cfg);clients();if(ensureToks()||JSON.stringify(cfg)!==before){ready=true;save('cfg',true)}}
    if(!ready){ready=true;for(const id in dirty)flush(id)}
    for(const k of cfg.clients)if(k.tok)subSess(k.tok);soon();
   });
@@ -267,13 +281,15 @@ function head(t,sub,back){
  document.getElementById('ttl').outerHTML=`<h1 id="ttl">${back?'':''}${esc(t)}</h1>`;
  const row=document.querySelector('header .row');
  row.querySelectorAll('.back,input[type=date]').forEach(n=>n.remove());
- if(back){const b=document.createElement('button');b.className='back';b.dataset.a='home';b.textContent='← Natrag';row.prepend(b)}
+ if(back){const b=document.createElement('button');b.className='back';b.dataset.a=typeof back==='string'?'pair':'home';if(typeof back==='string')b.dataset.p=back;b.textContent='← Natrag';row.prepend(b)}
  document.getElementById('sub').innerHTML=sub;
 }
 function render(){
  armed=null;
  if(mode==='client'&&!cfg&&view.v!=='bad'){head('Auron Trening','');barwrap.innerHTML='';app.innerHTML='<p class="empty">Učitavanje…</p>';return}
  if(view.v==='work')return renderWork();
+ if(view.v==='pwork')return renderPwork();
+ if(view.v==='pair')return renderPair();
  if(view.v==='prog')return renderProg();
  if(view.v==='edit')return renderEdit();
  if(view.v==='login')return renderLogin();
@@ -282,7 +298,7 @@ function render(){
 }
 function chips(){
  const c=client();if(solo)return '';
- return `<div class="chips">${clients().map(k=>`<button class="chip" data-a="cl" data-id="${esc(k.id)}" aria-pressed="${k.id===c.id}">${esc(k.name)}</button>`).join('')}<button class="chip" data-a="newcl">+ Klijent</button><button class="chip" data-a="rencl">Preimenuj</button><button class="chip" data-a="delcl">Obriši</button></div>`;
+ return `<div class="chips">${clients().map(k=>`<button class="chip" data-a="cl" data-id="${esc(k.id)}" aria-pressed="${k.id===c.id}">${esc(k.name)}</button>`).join('')}${((cfg&&cfg.pairs)||[]).map(P=>`<button class="chip" data-a="pair" data-p="${esc(P.id)}" style="border-color:var(--acc);color:var(--acc)">👥 ${esc(P.name)}</button>`).join('')}<button class="chip" data-a="newcl">+ Klijent</button><button class="chip" data-a="rencl">Preimenuj</button><button class="chip" data-a="delcl">Obriši</button></div>`;
 }
 function renderLogin(){
  head('Auron Trening','Prijava trenera');barwrap.innerHTML='';
@@ -298,22 +314,35 @@ function renderHome(){
  barwrap.innerHTML='';
  const all=list(c.id);
  const t=today();
- app.innerHTML=chips()+`<div id="newcl"></div>`+Object.entries(c.plans).map(([k,p])=>{
+ app.innerHTML=chips()+`<div id="newcl"></div>`+(solo||mode==='client'?'':pairsOf(c.id).map(P=>`<button class="btn wide" style="margin:0 0 12px" data-a="pair" data-p="${esc(P.id)}">👥 Kružni u paru · ${esc(P.name)}</button>`).join(''))+Object.entries(c.plans).map(([k,p])=>{
   const ls=list(c.id,k);const open=ls.find(s=>s.date===t);
-  const l=ls[0];
+  const l=ls.find(s=>!s.abs);
   return `<section class="card plan"><h2>${esc(p.l)}</h2><div class="meta">${esc(p.dan||'')}${l?` · zadnji put ${fD(l.date)}, ${fmt(sVol(l))} kg`:' · još nije odrađen'}</div>
   <ol>${p.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
   <div class="btns"><button class="btn" data-a="start" data-d="${esc(k)}">${open?'Nastavi današnji':'Započni trening'}</button>${solo?'':`<button class="btn ghost" data-a="edit" data-d="${esc(k)}">Uredi vježbe</button>`}</div></section>`}).join('')
  +(()=>{const cs=cycles(c.id),n=cs.length?cs[cs.length-1].length:0;return `<button class="btn ghost wide" data-a="prog">${n===12?'Ciklus od 12 treninga gotov — pogledaj napredak':`Napredak · ciklus ${n}/12 treninga`}</button>`})()
  +(mode==='client'?`<p class="muted" style="font-size:14px;margin:16px 4px">Tvoji treninzi se automatski spremaju i trener ih vidi.</p>`
  :solo?`<h2 class="sect">Pošalji treneru</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">Nakon treninga pošalji svoje treninge treneru (WhatsApp, mail…). Podaci se čuvaju samo na ovom mobitelu.</p><button class="btn wide" data-a="send">Pošalji treninge treneru</button><p id="impmsg" class="muted" style="font-size:14px;margin:8px 0 0"></p></div>`
- :`<h2 class="sect">Link za klijenta · ${esc(c.name)}</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">${mode==='trainer'?`Pošalji ovaj link klijentu (${esc(c.name)}). Na svom mobitelu vidi samo svoj plan, a ti njegove treninge vidiš ovdje čim ih upiše. Promjene plana dobiva automatski.`:`${esc(c.name)} otvori ovaj link na svom mobitelu. Treninge ti šalje tipkom „Pošalji treneru”, a ti ih uvezeš dolje. Ako promijeniš plan, pošalji novi link.`}</p><div class="field"><input id="klink" readonly value="${esc(location.origin+location.pathname+(mode==='trainer'&&c.tok?'?c='+c.tok:'?k='+b64e({i:c.id,n:c.name,p:c.plans})))}"><button class="btn" data-a="copylink">Kopiraj</button></div></div>`+`<h2 class="sect">Sigurnosna kopija</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">Podaci se čuvaju samo u ovom pregledniku na ovom uređaju. Povremeno preuzmi kopiju (npr. jednom tjedno) da ništa ne izgubiš.</p><div class="btns"><button class="btn" data-a="exp">Preuzmi kopiju</button><label class="btn ghost" style="margin:0;display:flex;align-items:center;justify-content:center">Uvezi od klijenta / iz kopije<input type="file" id="imp" accept=".json,application/json" hidden></label></div><p id="impmsg" class="muted" style="font-size:14px;margin:8px 0 0"></p>${mode==='trainer'?`<p class="muted" style="font-size:13px;margin:10px 0 0">Prijavljen: ${esc(me)} · <button class="muted" style="font-size:13px;text-decoration:underline;min-height:32px" data-a="logout">Odjava</button> · <button class="muted" style="font-size:13px;text-decoration:underline;min-height:32px" data-a="chmail">Promijeni email</button></p><div id="chm" hidden><div class="field"><input id="nm" type="email" autocomplete="email" placeholder="Novi email"><button class="btn" data-a="chmail2">Pošalji</button></div><p id="chmsg" class="muted" style="font-size:13px;margin:6px 0 0"></p></div>`:''}</div>`)+`<h2 class="sect">Povijest · ${esc(c.name)}</h2><div class="card hist">${all.length?all.slice(0,30).map(s=>`<button data-a="open" data-id="${esc(s.id)}"><span><span class="d">${fDY(s.date)}</span><br><span class="m">${esc((c.plans[s.d]||{}).l||s.d)} · ${(s.ex||[]).reduce((a,e)=>a+(e.s||[]).filter(x=>num(x.r)).length,0)} serija</span></span><span class="v">${fmt(sVol(s))} kg</span></button>`).join(''):'<p class="empty">Još nema spremljenih treninga. Započni prvi iznad.</p>'}</div>`+(solo&&mode!=='client'?`<p style="text-align:center;margin-top:24px"><button class="muted" style="font-size:13px;min-height:44px" data-a="trainer">Trener? Prikaži sve klijente</button></p>`:'');
+ :`<h2 class="sect">Link za klijenta · ${esc(c.name)}</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">${mode==='trainer'?`Pošalji ovaj link klijentu (${esc(c.name)}). Na svom mobitelu vidi samo svoj plan, a ti njegove treninge vidiš ovdje čim ih upiše. Promjene plana dobiva automatski.`:`${esc(c.name)} otvori ovaj link na svom mobitelu. Treninge ti šalje tipkom „Pošalji treneru”, a ti ih uvezeš dolje. Ako promijeniš plan, pošalji novi link.`}</p><div class="field"><input id="klink" readonly value="${esc(location.origin+location.pathname+(mode==='trainer'&&c.tok?'?c='+c.tok:'?k='+b64e({i:c.id,n:c.name,p:c.plans})))}"><button class="btn" data-a="copylink">Kopiraj</button></div></div>`+`<h2 class="sect">Sigurnosna kopija</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">Podaci se čuvaju samo u ovom pregledniku na ovom uređaju. Povremeno preuzmi kopiju (npr. jednom tjedno) da ništa ne izgubiš.</p><div class="btns"><button class="btn" data-a="exp">Preuzmi kopiju</button><label class="btn ghost" style="margin:0;display:flex;align-items:center;justify-content:center">Uvezi od klijenta / iz kopije<input type="file" id="imp" accept=".json,application/json" hidden></label></div><p id="impmsg" class="muted" style="font-size:14px;margin:8px 0 0"></p>${mode==='trainer'?`<p class="muted" style="font-size:13px;margin:10px 0 0">Prijavljen: ${esc(me)} · <button class="muted" style="font-size:13px;text-decoration:underline;min-height:32px" data-a="logout">Odjava</button> · <button class="muted" style="font-size:13px;text-decoration:underline;min-height:32px" data-a="chmail">Promijeni email</button></p><div id="chm" hidden><div class="field"><input id="nm" type="email" autocomplete="email" placeholder="Novi email"><button class="btn" data-a="chmail2">Pošalji</button></div><p id="chmsg" class="muted" style="font-size:13px;margin:6px 0 0"></p></div>`:''}</div>`)+`<h2 class="sect">Povijest · ${esc(c.name)}</h2><div class="card hist">${all.length?all.slice(0,30).map(s=>`<button data-a="open" data-id="${esc(s.id)}"><span><span class="d">${fDY(s.date)}</span><br><span class="m">${esc((c.plans[s.d]||{}).l||s.d)} · ${s.abs?'nije došao':(s.ex||[]).reduce((a,e)=>a+(e.s||[]).filter(x=>num(x.r)).length,0)+' serija'}${s.pr?' · u paru':''}</span></span><span class="v">${s.abs?'✗':fmt(sVol(s))+' kg'}</span></button>`).join(''):'<p class="empty">Još nema spremljenih treninga. Započni prvi iznad.</p>'}</div>`+(solo&&mode!=='client'?`<p style="text-align:center;margin-top:24px"><button class="muted" style="font-size:13px;min-height:44px" data-a="trainer">Trener? Prikaži sve klijente</button></p>`:'');
 }
-function newSession(day){
- const c=client(),p=c.plans[day],id='s'+Date.now().toString(36);
- const ex=p.x.map(n=>{const l=lastEx(c.id,n,id);const f=l&&(l.e.s||[]).find(x=>num(x.r));const pk=p.kg&&p.kg[n],ls=f&&pk?(l.e.s||[]).filter(x=>num(x.r)).map(x=>({k:num(x.k),r:0})):null;return {n,s:ls&&ls.length?ls:f?[{k:num(f.k),r:num(f.r)}]:pk?pk.map(k=>({k,r:0})):[{k:0,r:0}],note:''}});
- sess[id]={kind:'s',c:c.id,d:day,date:today(),t:Date.now(),ex};
+function buildEx(cid,day,id,min){
+ const c=clients().find(k=>k.id===cid)||client(),p=c.plans[day];
+ return p.x.map(n=>{const l=lastEx(cid,n,id);const f=l&&(l.e.s||[]).find(x=>num(x.r));const pk=p.kg&&p.kg[n],ls=f&&(pk||min)?(l.e.s||[]).filter(x=>num(x.r)).map(x=>({k:num(x.k),r:0})):null;
+  const s=ls&&ls.length?ls:f?[{k:num(f.k),r:num(f.r)}]:pk?pk.map(k=>({k,r:0})):[{k:0,r:0}];
+  while(min&&s.length<min)s.push({k:num(s[s.length-1].k),r:0});return {n,s,note:''}});
+}
+function newSession(day,cid,o){
+ cid=cid||client().id;o=o||{};const id='s'+Date.now().toString(36)+(o.sfx||'');
+ sess[id]={kind:'s',c:cid,d:day,date:o.date||today(),t:Date.now(),ex:buildEx(cid,day,id,o.min||0)};if(o.pr)sess[id].pr=o.pr;
  save(id,true);return id;
+}
+const pairOf=pid=>((cfg&&cfg.pairs)||[]).find(p=>p.id===pid);
+const pairsOf=cid=>((cfg&&cfg.pairs)||[]).filter(p=>p.m.includes(cid));
+const cname=id=>{const k=clients().find(k=>k.id===id);return k?k.name:id};
+function setAbs(sid,on){const s=sess[sid];if(!s)return;if(on){s.abs=1;s.ex=[]}else{s.abs=0;s.ex=buildEx(s.c,s.d,sid,s.pr?4:0)}save(sid,true)}
+function pairSids(P,d,date){
+ // nađe ili napravi današnji (ili zadani) trening za svakog iz para
+ return P.m.filter(m=>clients().some(k=>k.id===m&&k.plans[d])).map((m,i)=>{const ex=list(m,d).find(s=>s.date===date);if(ex){if(!ex.pr){sess[ex.id].pr=P.id;save(ex.id)}return ex.id}return newSession(d,m,{date,pr:P.id,min:4,sfx:String(i)})});
 }
 function hint(l){
  if(!l)return '';const s=(l.e.s||[]).filter(x=>num(x.r));
@@ -330,9 +359,9 @@ function setRow(e,j){
  <button class="x" data-a="del" aria-label="Obriši seriju">×</button>
  <div class="setft"><button class="rtb" data-a="rt" data-s="${rest(e.n)}">⏱ Odmor ${mmss(rest(e.n))}</button><span class="setvol" data-sv>${vol(s)?fmt(vol(s))+' kg':''}</span></div></div>`;
 }
-function exCard(x,e,i){
- const l=lastEx(x.c,e.n,view.sid,x.date);
- return `<section class="card ex" data-i="${i}"><h3>${esc(e.n)}</h3>
+function exCard(x,e,i,sid,who){
+ sid=sid||view.sid;const l=lastEx(x.c,e.n,sid,x.date);
+ return `<section class="card ex" data-i="${i}" data-sid="${esc(sid)}"${who?` data-who="${esc(who)}"`:''}>${who?`<div class="who">${esc(who)}</div>`:''}<h3>${esc(e.n)}</h3>
  <div class="last">${l?`Prošli put (${fD(l.s.date)}): ${esc(setsTxt(l.e))} — ${fmt(exVol(l.e))} kg`:(e.s.length>1&&e.s.some(z=>num(z.k))?'Prvi put — početne kilaže iz plana. Ako je lako ili teško, promijeni s − / +.':'Prvi put — nema prošlog unosa')}</div>${hint(l)}
  <div class="heads"><span></span><span>kg</span><span>ponavljanja</span><span></span></div>
  <div class="sets">${e.s.map((s,j)=>setRow(e,j)).join('')}</div>
@@ -346,6 +375,7 @@ function renderWork(){
  const x=sess[view.sid];if(!x){view={v:'home'};return renderHome()}
  const c=clients().find(k=>k.id===x.c)||client();const p=c.plans[x.d]||{l:x.d};
  head(`${p.l} · ${c.name}`,`<span id="sync">${esc(syncTxt)}</span>`,true);
+ if(x.abs){barwrap.innerHTML='';app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px;font-size:26px">${esc(c.name)} nije došao</h2><p class="muted" style="margin:0 0 12px">${fDY(x.date)} · ${esc(p.l)}. Ne ulazi u napredak ni u ciklus.</p><div class="btns"><button class="btn" data-a="att" data-sid="${esc(view.sid)}">Ipak je došao</button></div></div><button class="danger" data-a="delsess">Obriši ovaj unos</button>`;return}
  const row=document.querySelector('header .row');const di=document.createElement('input');di.type='date';di.value=x.date;di.dataset.f='date';di.setAttribute('aria-label','Datum treninga');row.append(di);
  app.innerHTML=(c.zag?`<div class="rule zag"><b>Zagrijavanje</b><br>${esc(c.zag).replace(/\n/g,'<br>')}</div>`:'')+(c.nap?`<div class="rule">${esc(c.nap)}</div>`:'')+x.ex.map((e,i)=>exCard(x,e,i)).join('')
  +`<div class="card"><label for="nx">Dodaj vježbu u ovaj trening</label><div class="field"><input id="nx" placeholder="Naziv vježbe"><button class="btn" data-a="addex">Dodaj</button></div></div>
@@ -391,23 +421,53 @@ function rtAct(a,b){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RT.end)rtTick()});
 function updTot(){
- const x=sess[view.sid];if(!x)return;
- const prev=list(x.c,x.d).find(s=>s.id!==view.sid&&(s.date||'')<=x.date);
+ if(view.v==='pwork'){const el=document.getElementById('tot');if(el)el.innerHTML=(view.sids||[]).map(id=>sess[id]).filter(Boolean).map(s=>`${esc(cname(s.c))} ${s.abs?'✗':fmt(sVol(s))+' kg'}`).join('<br>');return}
+ const x=sess[view.sid];if(!x)return;const xid=view.sid;
+ const prev=list(x.c,x.d).find(s=>s.id!==xid&&!s.abs&&(s.date||'')<=x.date);
  document.getElementById('tot').textContent=fmt(sVol(x))+' kg';
  const td=document.getElementById('totd');if(td)td.innerHTML=prev?`<small>${delta(sVol(x),sVol(prev))||''} vs ${fD(prev.date)}</small>`:'';
 }
 function updEx(card){
- const x=sess[view.sid],i=+card.dataset.i,e=x.ex[i];
+ const sid=card.dataset.sid||view.sid,x=sess[sid],i=+card.dataset.i,e=x.ex[i];
  card.querySelectorAll('.set').forEach(r=>{const s=e.s[+r.dataset.j];r.querySelector('[data-sv]').textContent=vol(s)?fmt(vol(s))+' kg':''});
  card.querySelector('[data-ev]').textContent=fmt(exVol(e))+' kg';
- const l=lastEx(x.c,e.n,view.sid,x.date);card.querySelector('[data-ed]').innerHTML=delta(exVol(e),l&&exVol(l.e));
+ const l=lastEx(x.c,e.n,sid,x.date);card.querySelector('[data-ed]').innerHTML=delta(exVol(e),l&&exVol(l.e));
+ updTot();
+}
+function renderPair(){
+ const P=pairOf(view.p);if(!P){view={v:'home'};return renderHome()}
+ head('👥 '+P.name,`Kružni u paru · <span id="sync">${esc(syncTxt)}</span>`,true);barwrap.innerHTML='';
+ const ms=P.m.map(id=>clients().find(k=>k.id===id)).filter(Boolean),t=today();
+ const days=[...new Set(ms.flatMap(k=>Object.keys(k.plans)))].sort();
+ const rows=[];for(const k of ms)for(const s of list(k.id))if(s.pr===P.id)rows.push(s);
+ const grp={};for(const s of rows){const g=s.date+'|'+s.d;(grp[g]=grp[g]||[]).push(s)}
+ const gs=Object.entries(grp).sort((a,b)=>b[0].localeCompare(a[0]));
+ app.innerHTML=days.map(d=>{const pl=(ms[0].plans[d]||{});const n=Math.max(...ms.map(k=>(k.plans[d]||{x:[]}).x.length));const open=ms.some(k=>list(k.id,d).some(s=>s.date===t&&s.pr===P.id));
+  return `<section class="card plan"><h2>${esc(pl.l||d)}</h2><div class="meta">Stanica: ${ms.map(k=>esc(k.name)).join(' · ')}</div>${Array.from({length:n},(_,i)=>`<div class="stn"><b>${i+1}</b><span>${ms.map(k=>esc((k.plans[d]||{x:[]}).x[i]||'—')).join(' <span class="muted">·</span> ')}</span></div>`).join('')}
+  <div class="btns" style="margin-top:12px"><button class="btn" data-a="pstart" data-d="${esc(d)}">${open?'Nastavi današnji':'Započni zajednički'}</button></div></section>`}).join('')
+ +`<p class="muted" style="font-size:14px;margin:4px 4px 0">Vježbe, napomenu i link mijenjaš kod svakog posebno (tipka s imenom gore pa „Uredi vježbe”).</p><h2 class="sect">Povijest · ${esc(P.name)}</h2><div class="card hist">${gs.length?gs.slice(0,30).map(([g,ss])=>{const [date,d]=g.split('|');return `<button data-a="popen" data-d="${esc(d)}" data-date="${esc(date)}"><span><span class="d">${fDY(date)}</span><br><span class="m">${esc((ms[0].plans[d]||{}).l||d)} · ${ms.map(k=>{const s=ss.find(s=>s.c===k.id);return esc(k.name)+(s?(s.abs?' ✗ nije došao':' ✓'):' —')}).join(' · ')}</span></span><span class="v">${fmt(ss.reduce((a,s)=>a+sVol(s),0))} kg</span></button>`}).join(''):'<p class="empty">Još nema zajedničkih treninga.</p>'}</div>`;
+}
+function renderPwork(){
+ const P=pairOf(view.p);if(!P){view={v:'home'};return renderHome()}
+ const sids=pairSids(P,view.d,view.date);view.sids=sids;const xs=sids.map(id=>({id,x:sess[id]})).filter(o=>o.x);
+ const pl=(clients().find(k=>k.id===P.m[0])||client()).plans[view.d]||{l:view.d};
+ head(`${pl.l} · ${P.name}`,`${fDY(view.date)} · <span id="sync">${esc(syncTxt)}</span>`,P.id);
+ const cs=xs.map(o=>clients().find(k=>k.id===o.x.c)||{});
+ const naps=[...new Set(cs.map(c=>c.nap||''))].filter(Boolean),zags=[...new Set(cs.map(c=>c.zag||''))].filter(Boolean);
+ const nap=naps.length===1?`<div class="rule">${esc(naps[0])}</div>`:cs.filter(c=>c.nap).map(c=>`<div class="rule"><b>${esc(c.name)}:</b> ${esc(c.nap)}</div>`).join('');
+ const zag=zags.length===1?`<div class="rule zag"><b>Zagrijavanje</b><br>${esc(zags[0]).replace(/\n/g,'<br>')}</div>`:'';
+ const att=`<div class="card"><p class="muted" style="margin:0 0 8px;font-size:15px">Tko je došao? Dodirni ime ako netko nije došao.</p><div class="att">${xs.map(o=>`<button class="chip${o.x.abs?' no':''}" data-a="att" data-sid="${esc(o.id)}" aria-pressed="${!o.x.abs}">${esc(cname(o.x.c))} ${o.x.abs?'✗ nije došao':'✓ došao'}</button>`).join('')}</div></div>`;
+ const here=xs.filter(o=>!o.x.abs),n=Math.max(0,...here.map(o=>o.x.ex.length));
+ let st='';for(let i=0;i<n;i++){const cards=here.filter(o=>o.x.ex[i]).map(o=>exCard(o.x,o.x.ex[i],i,o.id,cname(o.x.c))).join('');if(cards)st+=`<h2 class="sect">Stanica ${i+1}</h2>`+cards}
+ app.innerHTML=att+(here.length?zag+nap+st:`<div class="card"><p class="muted" style="margin:0">Nitko nije označen kao prisutan.</p></div>`);
+ barwrap.innerHTML=`<div class="bar"><div id="rtw">${rtHtml()}</div><div class="row"><div class="tot"><small>Volumen treninga</small><b id="tot" style="font-size:20px;line-height:1.2"></b></div><button class="btn" data-a="pair" data-p="${esc(P.id)}">Završi</button></div></div>`;
  updTot();
 }
 function renderProg(){
  const c=client();cur=c.id;
  head('Napredak · '+c.name,`Ukupni volumen kroz ciklus od 12 treninga i po vježbama. <span id="sync">${esc(syncTxt)}</span>`,true);
  barwrap.innerHTML='';
- const ss=list(c.id).slice().reverse();
+ const ss=list(c.id).filter(s=>!s.abs).slice().reverse();
  const names=[];ss.forEach(s=>(s.ex||[]).forEach(e=>{if(!names.includes(e.n)&&exVol(e))names.push(e.n)}));
  app.innerHTML=chips()+`<div id="newcl"></div>`+cycleCard(c)+`<h2 class="sect">Po vježbama</h2>`+(names.length?names.map(n=>{
   const rows=ss.map(s=>({s,e:(s.ex||[]).find(e=>e.n===n)})).filter(r=>r.e&&exVol(r.e)).slice(-8);
@@ -496,26 +556,30 @@ document.addEventListener('click',ev=>{
  if(a==='addcl'){const n=document.getElementById('ncn').value.trim();if(!n)return;ensureCfg();const id='k'+Date.now().toString(36);cfg.clients.push({id,name:n,plans:clone(client().plans),nap:RULE});cur=id;try{localStorage.setItem('trening-klijent',cur)}catch(e){}save('cfg',true);return render()}
  if(a==='start'){const c=client(),d=b.dataset.d;const open=list(c.id,d).find(s=>s.date===today());return go({v:'work',sid:open?open.id:newSession(d)})}
  if(a==='open')return go({v:'work',sid:b.dataset.id});
+ if(a==='pair'){if(view.v==='pwork'&&b.classList.contains('back'))return go({v:'pair',p:b.dataset.p});return go({v:'pair',p:b.dataset.p})}
+ if(a==='pstart')return go({v:'pwork',p:view.p,d:b.dataset.d,date:today()});
+ if(a==='popen')return go({v:'pwork',p:view.p,d:b.dataset.d,date:b.dataset.date});
+ if(a==='att'){setAbs(b.dataset.sid,!sess[b.dataset.sid].abs);return render()}
  if(a==='edit')return go({v:'edit',d:b.dataset.d});
  if(a==='saveplan'){ensureCfg();const c=cfg.clients.find(k=>k.id===client().id);const p=c.plans[view.d];p.l=document.getElementById('pl').value.trim()||p.l;p.dan=document.getElementById('pd').value.trim();c.nap=document.getElementById('pn').value.trim();c.zag=document.getElementById('pz').value.split('\n').map(s=>s.trim()).filter(Boolean).join('\n');const xs=document.getElementById('px').value.split('\n').map(s=>s.trim()).filter(Boolean);if(xs.length)p.x=xs;save('cfg',true);return go({v:'home'})}
- const x=sess[view.sid];if(view.v!=='work'||!x)return;
- if(a==='delsess'){if(armed!=='del'){armed='del';b.textContent='Sigurno? Dodirni opet za brisanje';return}delTok[view.sid]=tokOf(sess[view.sid].c);delete sess[view.sid];save(view.sid,true);return go({v:'home'})}
- if(a==='addex'){const n=document.getElementById('nx').value.trim();if(!n)return;const l=lastEx(x.c,n,view.sid);const f=l&&l.e.s.find(s=>num(s.r));x.ex.push({n,s:[f?{k:num(f.k),r:num(f.r)}:{k:0,r:0}],note:''});save(view.sid);renderWork();return}
- const card=b.closest('.ex');if(!card)return;const e=x.ex[+card.dataset.i];
- if(a==='addset'){const p=e.s[e.s.length-1]||{k:0,r:0};e.s.push({k:num(p.k),r:num(p.r)});card.querySelector('.sets').insertAdjacentHTML('beforeend',setRow(e,e.s.length-1));card.querySelector('.exfoot .muted').textContent=`${e.s.length} serij${e.s.length<5?'e':'a'} · volumen`;updEx(card);save(view.sid);return}
+ if(view.v!=='work'&&view.v!=='pwork')return;
+ const card=b.closest('.ex'),sid=(card&&card.dataset.sid)||view.sid,x=sess[sid];if(!x)return;
+ if(a==='delsess'&&view.v==='work'){if(armed!=='del'){armed='del';b.textContent='Sigurno? Dodirni opet za brisanje';return}delTok[view.sid]=tokOf(sess[view.sid].c);delete sess[view.sid];save(view.sid,true);return go({v:'home'})}
+ if(a==='addex'&&view.v==='work'){const n=document.getElementById('nx').value.trim();if(!n)return;const l=lastEx(x.c,n,view.sid);const f=l&&l.e.s.find(s=>num(s.r));x.ex.push({n,s:[f?{k:num(f.k),r:num(f.r)}:{k:0,r:0}],note:''});save(view.sid);renderWork();return}
+ if(!card)return;const e=x.ex[+card.dataset.i];
+ if(a==='addset'){const p=e.s[e.s.length-1]||{k:0,r:0};e.s.push({k:num(p.k),r:num(p.r)});card.querySelector('.sets').insertAdjacentHTML('beforeend',setRow(e,e.s.length-1));card.querySelector('.exfoot .muted').textContent=`${e.s.length} serij${e.s.length<5?'e':'a'} · volumen`;updEx(card);save(sid);return}
  const r=b.closest('.set');if(!r)return;const j=+r.dataset.j,s=e.s[j];
- if(a==='del'){e.s.splice(j,1);if(!e.s.length)e.s.push({k:0,r:0});const i=+card.dataset.i;card.outerHTML=exCard(x,e,i);save(view.sid);updTot();return}
+ if(a==='del'){e.s.splice(j,1);if(!e.s.length)e.s.push({k:0,r:0});const i=+card.dataset.i;card.outerHTML=exCard(x,e,i,sid,card.dataset.who);save(sid);updTot();return}
  if(a==='kg+'||a==='kg-'){s.k=Math.max(0,Math.round((num(s.k)+(a==='kg+'?KG:-KG))*100)/100);r.querySelector('[data-f=k]').value=s.k?fin(s.k):''}
  if(a==='r+'||a==='r-'){s.r=Math.max(0,num(s.r)+(a==='r+'?1:-1));r.querySelector('[data-f=r]').value=s.r||''}
- updEx(card);save(view.sid);
+ updEx(card);save(sid);
 });
 document.addEventListener('input',ev=>{
- const t=ev.target,f=t.dataset&&t.dataset.f;if(!f||view.v!=='work')return;
- const x=sess[view.sid];if(!x)return;
- if(f==='date'){if(t.value){x.date=t.value;save(view.sid)}return}
- const card=t.closest('.ex');if(!card)return;const e=x.ex[+card.dataset.i];
- if(f==='note'){e.note=t.value;save(view.sid);return}
- const s=e.s[+t.closest('.set').dataset.j];s[f]=num(t.value);updEx(card);save(view.sid);
+ const t=ev.target,f=t.dataset&&t.dataset.f;if(!f||(view.v!=='work'&&view.v!=='pwork'))return;
+ if(f==='date'){const x=sess[view.sid];if(x&&view.v==='work'&&t.value){x.date=t.value;save(view.sid)}return}
+ const card=t.closest('.ex');if(!card)return;const sid=card.dataset.sid||view.sid,x=sess[sid];if(!x)return;const e=x.ex[+card.dataset.i];
+ if(f==='note'){e.note=t.value;save(sid);return}
+ const s=e.s[+t.closest('.set').dataset.j];s[f]=num(t.value);updEx(card);save(sid);
 });
 document.addEventListener('change',async ev=>{if(ev.target.id!=='imp')return;const f=ev.target.files[0];if(!f)return;const m=document.getElementById('impmsg');try{const o=JSON.parse(await f.text());if(!o||o.app!=='auron-trening'||typeof o.sess!=='object')throw 0;const n=Object.keys(o.sess).filter(k=>!sess[k]).length;Object.assign(sess,o.sess);if(o.cfg&&o.cfg.clients){ensureCfg();for(const k of o.cfg.clients)if(!cfg.clients.find(x=>x.id===k.id))cfg.clients.push(k)}lsSave();render();const mm=document.getElementById('impmsg');if(mm)mm.textContent='Vraćeno: '+n+' novih treninga.'}catch(e){m.textContent='Ova datoteka nije kopija iz Auron Treninga.'}});
 document.addEventListener('focusin',ev=>{const t=ev.target;if(t.matches&&t.matches('.step input'))setTimeout(()=>{try{t.select()}catch(e){}},0)});
