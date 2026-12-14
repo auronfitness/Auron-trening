@@ -398,23 +398,29 @@ function rtHtml(){
  return `<div class="tmr${RT.done?' done':''}"><span class="tt">${RT.done?'Nova serija!':'Odmor'}</span><button class="tb" data-a="rt" data-s="60">⏱ 1:00</button></div>`;
 }
 function rtDraw(){const w=document.getElementById('rtw');if(w)w.innerHTML=rtHtml()}
-function rtWav(){const sr=22050,seg=[[.28,1],[.14,0],[.28,1],[.14,0],[.5,1]],n=Math.round(seg.reduce((a,x)=>a+x[0],0)*sr),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+function rtWav(seg){const sr=22050,f=2400,n=Math.round(seg.reduce((a,x)=>a+x[0],0)*sr),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
- let i=0;for(const [d,on] of seg){const m=Math.round(d*sr);for(let j=0;j<m&&i<n;j++,i++){const env=on?Math.min(1,j/200,(m-j)/400):0;v.setInt16(44+i*2,on?Math.round(Math.sin(2*Math.PI*1000*j/sr)*env*30000):0,true)}}
+ // 2,4 kHz (uho je tu najosjetljivije) i blago "odrezan" sinus = glasniji, prodorniji ton
+ let i=0;for(const [d,on] of seg){const m=Math.round(d*sr);for(let j=0;j<m&&i<n;j++,i++){const env=on?Math.min(1,j/120,(m-j)/240):0;const x=Math.max(-1,Math.min(1,2.2*Math.sin(2*Math.PI*f*j/sr)));v.setInt16(44+i*2,on?Math.round(x*env*32000):0,true)}}
  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+const RT_SND={end:[[.3,1],[.12,0],[.3,1],[.12,0],[.6,1]],w10:[[.3,1]]};
 function rtUnlock(){
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- try{if(!RT.au){RT.au=new Audio(rtWav());RT.au.preload='auto'}const a=RT.au;if(!RT.ok){a.muted=true;const p=a.play();const f=()=>{a.pause();a.currentTime=0;a.muted=false;RT.ok=true};p&&p.then?p.then(f,()=>{a.muted=false}):f()}}catch(e){}
+ RT.snd=RT.snd||{};
+ for(const k in RT_SND){try{let s=RT.snd[k];if(!s){s=RT.snd[k]={a:new Audio(rtWav(RT_SND[k])),ok:false};s.a.preload='auto';s.a.volume=1}const a=s.a;if(!s.ok){a.muted=true;const p=a.play();const f=()=>{a.pause();a.currentTime=0;a.muted=false;s.ok=true};p&&p.then?p.then(f,()=>{a.muted=false}):f()}}catch(e){}}
 }
-function rtBeep(){
- try{if(RT.au&&RT.ok){RT.au.currentTime=0;RT.au.muted=false;const p=RT.au.play();if(p&&p.catch)p.catch(()=>{});try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}return}}catch(e){}
- try{const c=RT.ac;if(c){const t=c.currentTime;[0,.4,.8].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(1,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.3);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+.35)})}}catch(e){}
- try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
+function rtTone(k,ds,vib){
+ try{const s=RT.snd&&RT.snd[k];if(s&&s.ok){s.a.currentTime=0;s.a.muted=false;const p=s.a.play();if(p&&p.catch)p.catch(()=>{});try{navigator.vibrate&&navigator.vibrate(vib)}catch(e){}return}}catch(e){}
+ try{const c=RT.ac;if(c){const t=c.currentTime;ds.forEach(([d,l])=>{const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=2400;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.9,t+d+.01);g.gain.setValueAtTime(.9,t+d+l-.03);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+l+.02)})}}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate(vib)}catch(e){}
 }
+function rtBeep(){rtTone('end',[[0,.3],[.42,.3],[.84,.6]],[300,150,300,150,500])}
+function rtWarn(){rtTone('w10',[[0,.3]],[200])}
 function rtTick(){
  if(!RT.end){clearInterval(RT.iv);RT.iv=null;return}
  const left=Math.ceil((RT.end-Date.now())/1000);
  if(left<=0){RT.end=0;RT.done=true;clearInterval(RT.iv);RT.iv=null;rtBeep();rtDraw();clearTimeout(RT.dt);RT.dt=setTimeout(()=>{RT.done=false;rtDraw()},15000);return}
+ if(left<=10&&RT.w10!==RT.end){RT.w10=RT.end;rtWarn()}
  const v=document.getElementById('rtv');if(v)v.textContent=mmss(left);else rtDraw();
 }
 function rtAct(a,b){
