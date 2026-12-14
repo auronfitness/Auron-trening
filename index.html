@@ -168,7 +168,7 @@ const MIA2_KG={
 };
 for(const d in MIA2_KG)MIA2[d].kg=MIA2_KG[d];
 const MATE={
- A:{l:'Trening A',dan:'Ponedjeljak',x:['Leg press','Lat pulldown','Chest press sprava','Sjedeće veslanje sajla','Face pull','Dead bug (po strani)']},
+ A:{l:'Trening A',dan:'Ponedjeljak',x:['RDL','Leg press','Lat pulldown','Chest press sprava','Sjedeće veslanje sajla','Face pull','Dead bug (po strani)']},
  B:{l:'Trening B',dan:'Srijeda',x:['Goblet čučanj do klupe','Veslanje sprava (obje ruke)','Kosi bench bučice (30°)','Glute bridge / hip thrust','Stražnji fly','Bird dog (po strani)']},
  C:{l:'Trening C',dan:'Petak',x:['RDL bučice','Zgib na spravi s pomoći','Potisak ramena sprava','Step-up na klupu (po nozi)','Pallof press (po strani)','Bočni plank (s, po strani)']}
 };
@@ -180,7 +180,7 @@ const IVAN={
  C:{l:'Trening C',dan:'Petak',x:['Mrtvo dizanje','Prednji čučanj','Bench press uski hvat','Lat pulldown','Sjedeće veslanje sajla','Potisak bučica stojeći']}
 };
 const ANJA={
- A:{l:'Trening A',dan:'Ponedjeljak',x:['Leg press','Veslanje u pretklonu EZ','Prsni fly','Hiperekstenzija 45°','Abdukcija ramena','Dead bug']},
+ A:{l:'Trening A',dan:'Ponedjeljak',x:['RDL','Leg press','Veslanje u pretklonu EZ','Prsni fly','Hiperekstenzija 45°','Abdukcija ramena','Dead bug']},
  B:{l:'Trening B',dan:'Srijeda',x:['Hack čučanj sprava','Hiperekstenzija 45° (ruke na prsima)','Nožna ekstenzija','Kickback sajla, manšeta (po nozi)','Lat pulldown *','Listovi sjedeći','Plank na podlakticama (s)']},
  C:{l:'Trening C',dan:'Petak',x:['Hex bar deadlift','Step-up na klupu uz oslonac (po nozi)','Nožna fleksija sjedeća','Adukcija kuka sprava','Stražnji fly sprava *','Triceps sajla *','Bočni plank podlaktica (s, po strani)']}
 };
@@ -198,7 +198,7 @@ const VLADO=vmPl(rot(VM_A),rot(VM_B),rot(['Hex bar čučanj'].concat(VM_C.slice(
 // Gotovi klijenti: dodaju se treneru jednom, nakon toga ih uređuje u aplikaciji
 const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF},{id:'ivana',name:'Ivana Ron.',plans:IVANA,nap:IVANA_NAP}];
 // Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
-const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'mate-v1',c:'mate',name:'Mate Perković',set:MATE,nap:MATE_NAP,zag:MATE_ZAG,mk:1},{id:'mate-v2',c:'mate',name:'Mate Perković',set:MATE},{id:'mario-v1',c:'mario',nm:/^mario/i,name:'Mario',set:MARIO,nap:'',zag:'',mk:1},{id:'vlado-v1',c:'vlado',nm:/^vlad/i,name:'Vlado',set:VLADO,nap:'',zag:'',mk:1},{id:'vm-nap-0',c:'mario',nm:/^mario/i,nap:'',zag:''},{id:'vm-nap-1',c:'vlado',nm:/^vlad/i,nap:'',zag:''},{id:'mario-goblet-1',c:'mario',nm:/^mario/i,sw:MARIO_SW},{id:'mario-list-1',c:'mario',nm:/^mario/i,ins:{B:[['Listovi sprava',99]]}},{id:'vlado-list-1',c:'vlado',nm:/^vlad/i,ins:{B:[['Listovi sprava',-1]]}},{id:'mario-list-2',c:'mario',nm:/^mario/i,mv:{B:['Listovi sprava',3]}},{id:'vlado-list-2',c:'vlado',nm:/^vlad/i,mv:{B:['Listovi sprava',2]}},{id:'par-vm-ime-1',ren:{id:'vm',name:'Vlado i Mario'}},{id:'par-vm-1',pair:{id:'vm',name:'Vlado i Mario',m:[['mario',/^mario/i],['vlado',/^vlad/i]]}},{id:'anja-v1',c:'anja',nm:/^anja/i,name:'Anja Buller',set:ANJA,nap:ANJA_NAP,zag:ANJA_ZAG,mk:1},{id:'anja-v2',c:'anja',nm:/^anja/i,set:ANJA},{id:'anja-v3',c:'anja',nm:/^anja/i,nap:ANJA_NAP},{id:'anja-v4',c:'anja',nm:/^anja/i,set:ANJA,kg:{A:{'Veslanje u pretklonu EZ':[10,10,10,10],'Hiperekstenzija 45°':[10,10,10,10]}}},{id:'anja-v5',c:'anja',nm:/^anja/i,sw:{'Prsni fly sprava (jastučići)':'Prsni fly','Abdukcija ramena sprava':'Abdukcija ramena'}},{id:'anja-v6',c:'anja',nm:/^anja/i,ins:{C:[['Hex bar deadlift',0]]}},{id:'ivan-v1',c:'ivan',name:'Ivan Ronkulin',set:IVAN,nap:'',zag:'',mk:1},{id:'ivan-v2',c:'ivan',set:IVAN},{id:'ivan-smith-1',c:'ivan',sw:{'Stražnji čučanj':'Smith čučanj'}},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
+const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'mate-v1',c:'mate',name:'Mate Perković',set:MATE,nap:MATE_NAP,zag:MATE_ZAG,mk:1},{id:'mate-v2',c:'mate',name:'Mate Perković',set:MATE},{id:'mario-v1',c:'mario',nm:/^mario/i,name:'Mario',set:MARIO,nap:'',zag:'',mk:1},{id:'vlado-v1',c:'vlado',nm:/^vlad/i,name:'Vlado',set:VLADO,nap:'',zag:'',mk:1},{id:'vm-nap-0',c:'mario',nm:/^mario/i,nap:'',zag:''},{id:'vm-nap-1',c:'vlado',nm:/^vlad/i,nap:'',zag:''},{id:'mario-goblet-1',c:'mario',nm:/^mario/i,sw:MARIO_SW},{id:'mario-list-1',c:'mario',nm:/^mario/i,ins:{B:[['Listovi sprava',99]]}},{id:'vlado-list-1',c:'vlado',nm:/^vlad/i,ins:{B:[['Listovi sprava',-1]]}},{id:'mario-list-2',c:'mario',nm:/^mario/i,mv:{B:['Listovi sprava',3]}},{id:'vlado-list-2',c:'vlado',nm:/^vlad/i,mv:{B:['Listovi sprava',2]}},{id:'par-vm-ime-1',ren:{id:'vm',name:'Vlado i Mario'}},{id:'par-vm-1',pair:{id:'vm',name:'Vlado i Mario',m:[['mario',/^mario/i],['vlado',/^vlad/i]]}},{id:'anja-v1',c:'anja',nm:/^anja/i,name:'Anja Buller',set:ANJA,nap:ANJA_NAP,zag:ANJA_ZAG,mk:1},{id:'anja-v2',c:'anja',nm:/^anja/i,set:ANJA},{id:'anja-v3',c:'anja',nm:/^anja/i,nap:ANJA_NAP},{id:'anja-v4',c:'anja',nm:/^anja/i,set:ANJA,kg:{A:{'Veslanje u pretklonu EZ':[10,10,10,10],'Hiperekstenzija 45°':[10,10,10,10]}}},{id:'anja-v5',c:'anja',nm:/^anja/i,sw:{'Prsni fly sprava (jastučići)':'Prsni fly','Abdukcija ramena sprava':'Abdukcija ramena'}},{id:'anja-v6',c:'anja',nm:/^anja/i,ins:{C:[['Hex bar deadlift',0]]}},{id:'ivan-v1',c:'ivan',name:'Ivan Ronkulin',set:IVAN,nap:'',zag:'',mk:1},{id:'ivan-v2',c:'ivan',set:IVAN},{id:'ivan-smith-1',c:'ivan',sw:{'Stražnji čučanj':'Smith čučanj'}},{id:'anja-v7',c:'anja',nm:/^anja/i,ins:{A:[['RDL',0]]},kg:{A:{'RDL':[12.5,15,15,15],'Veslanje u pretklonu EZ':[10,10,10,10],'Hiperekstenzija 45°':[10,10,10,10]}}},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
 const KG=2.5;
 const app=document.getElementById('app'),barwrap=document.getElementById('barwrap');
@@ -326,11 +326,21 @@ function renderBad(){
  head('Auron Trening','');barwrap.innerHTML='';
  app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px;font-size:26px">Link ne radi</h2><p class="muted" style="margin:0">Ovaj link nije ispravan ili još nije aktivan. Javi se svom treneru za novi link.</p></div>`;
 }
+// Jednokratni ispravci već upisanih treninga (krivi naziv vježbe → stvarno odrađeno).
+const SESS_FIX=[{nm:/^anja/i,date:'2026-12-14',d:'A',from:'Hip thrust sprava / Smith',to:'RDL',s:[{k:12.5,r:12},{k:15,r:12},{k:15,r:12},{k:15,r:12}]}];
+function fixSess(c,all){
+ for(const f of SESS_FIX){if(!f.nm.test(c.name||''))continue;
+  for(const x of all){if(x.date!==f.date||x.d!==f.d||x.abs||!Array.isArray(x.ex))continue;
+   if(x.ex.some(e=>e.n===f.to&&(e.s||[]).some(z=>num(z.r))))continue;
+   let e=x.ex.find(e=>e.n===f.from)||x.ex.find(e=>e.n===f.to);
+   if(e)x.ex.splice(x.ex.indexOf(e),1);else e={note:''};
+   e.n=f.to;e.s=clone(f.s);x.ex.unshift(e);save(x.id)}}
+}
 function renderHome(){
  const c=client();cur=c.id;
  head('Auron Trening',`<span id="sync">${esc(syncTxt)}</span>`);
  barwrap.innerHTML='';
- const all=list(c.id);
+ let all=list(c.id);fixSess(c,all);all=list(c.id);
  const t=today();
  app.innerHTML=chips()+`<div id="newcl"></div>`+(solo||mode==='client'?'':pairsOf(c.id).map(P=>`<button class="btn wide" style="margin:0 0 12px" data-a="pair" data-p="${esc(P.id)}">👥 Kružni u paru · ${esc(P.name)}</button>`).join(''))+Object.entries(c.plans).map(([k,p])=>{
   const ls=list(c.id,k);const open=ls.find(s=>s.date===t);
