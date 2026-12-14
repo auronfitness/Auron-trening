@@ -203,7 +203,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fD=s=>{const p=String(s||'').split('-');return p.length===3?(+p[2])+'. '+(+p[1])+'.':''};
 const DANI=['Nedjelja','Ponedjeljak','Utorak','Srijeda','Četvrtak','Petak','Subota'];
 const fDan=s=>{const p=String(s||'').split('-');if(p.length!==3)return '';const d=new Date(+p[0],+p[1]-1,+p[2]);return DANI[d.getDay()]+', '+(+p[2])+'. '+(+p[1])+'. '+p[0]+'.'};
-const dateBox=s=>s?`<div class="datebox">📅 ${esc(fDan(s))}</div>`:'';
+const dateBox=s=>s?`<div class="datebox">${esc(fDan(s))}</div>`:'';
 const fDY=s=>{const p=String(s||'').split('-');return p.length===3?(+p[2])+'. '+(+p[1])+'. '+p[0]+'.':''};
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)&&n>0?n:0};
 const fmt=n=>(Math.round(n*10)/10).toLocaleString('hr-HR');
