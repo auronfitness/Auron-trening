@@ -50,6 +50,7 @@ main{max-width:760px;margin:0 auto;padding:16px 12px 190px}
 .ex h3{margin:0;font-size:24px;line-height:1.1}
 .who{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 2px}
 .att{display:flex;gap:8px;flex-wrap:wrap}.att .chip{flex:1 1 140px}
+.nbox{min-height:56px;margin-top:6px;padding:8px 10px;font-size:16px;line-height:1.4;background:transparent;border:1px dashed var(--line)}
 .chip.no{border-color:var(--down);color:var(--down)}
 .stn{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.stn b{font-family:'Saira Semi Condensed';color:var(--acc);min-width:20px}.stn span{flex:1}
 .last{color:var(--mute);font-size:14px;margin:4px 0 0}
@@ -457,7 +458,8 @@ function renderPwork(){
  const att=`<div class="card"><p class="muted" style="margin:0 0 8px;font-size:15px">Tko je došao? Dodirni ime ako netko nije došao.</p><div class="att">${xs.map(o=>`<button class="chip${o.x.abs?' no':''}" data-a="att" data-sid="${esc(o.id)}" aria-pressed="${!o.x.abs}">${esc(cname(o.x.c))} ${o.x.abs?'✗ nije došao':'✓ došao'}</button>`).join('')}</div></div>`;
  const here=xs.filter(o=>!o.x.abs),n=Math.max(0,...here.map(o=>o.x.ex.length));
  let st='';for(let r=0;r<2;r++){st+=`<h2 class="sect" style="font-size:28px;color:var(--acc);margin-top:${r?40:16}px">${r+1}. krug</h2>`;for(let i=0;i<n;i++){const cards=here.filter(o=>o.x.ex[i]).map(o=>exCard(o.x,o.x.ex[i],i,o.id,cname(o.x.c),r?[2,99]:[0,2])).join('');if(cards)st+=`<h2 class="sect">${r+1}. krug · Stanica ${i+1}</h2>`+cards}}
- app.innerHTML=att+(here.length?st:`<div class="card"><p class="muted" style="margin:0">Nitko nije označen kao prisutan.</p></div>`);
+ const nb=here.map(o=>{const c=clients().find(k=>k.id===o.x.c)||{};return `<div class="rule"><b>${esc(c.name||'')}</b><textarea class="nbox" data-f="cnap" data-cid="${esc(o.x.c)}" placeholder="Napomena (po želji)…" rows="2">${esc(c.nap||'')}</textarea></div>`}).join('');
+ app.innerHTML=att+(here.length?nb+st:`<div class="card"><p class="muted" style="margin:0">Nitko nije označen kao prisutan.</p></div>`);
  barwrap.innerHTML=`<div class="bar"><div id="rtw">${rtHtml()}</div><div class="row"><div class="tot"><small>Volumen treninga</small><b id="tot" style="font-size:20px;line-height:1.2"></b></div><button class="btn" data-a="pair" data-p="${esc(P.id)}">Završi</button></div></div>`;
  updTot();
 }
@@ -574,6 +576,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('input',ev=>{
  const t=ev.target,f=t.dataset&&t.dataset.f;if(!f||(view.v!=='work'&&view.v!=='pwork'))return;
+ if(f==='cnap'){ensureCfg();const k=cfg.clients.find(k=>k.id===t.dataset.cid);if(k){k.nap=t.value.trim();save('cfg')}return}
  if(f==='date'){const x=sess[view.sid];if(x&&view.v==='work'&&t.value){x.date=t.value;save(view.sid)}return}
  const card=t.closest('.ex');if(!card)return;const sid=card.dataset.sid||view.sid,x=sess[sid];if(!x)return;const e=x.ex[+card.dataset.i];
  if(f==='note'){e.note=t.value;save(sid);return}
