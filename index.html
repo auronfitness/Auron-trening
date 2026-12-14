@@ -379,9 +379,22 @@ function exCard(x,e,i,sid,who,rg){
  </section>`;
 }
 function delta(v,p){if(!p||!v)return '';const d=v-p;if(Math.abs(d)<.05)return '<span class="delta">= prošli put</span>';return `<span class="delta ${d>0?'up':'down'}">${d>0?'+':'−'}${fmt(Math.abs(d))} kg</span>`}
+// Današnji (otvoreni) trening uskladi s trenutnim planom: redoslijed i nazivi iz plana, odrađene i ručno dodane vježbe ostaju, min. 4 serije.
+const SESS_SW=[{nm:/^anja/i,date:'2026-12-14',sw:{'Nožna fleksija ležeća':'Veslanje u pretklonu EZ','Abdukcija kuka sprava':'Hiperekstenzija 45°','Prsni fly sprava (jastučići)':'Prsni fly','Abdukcija ramena sprava':'Abdukcija ramena'}}];
+function syncOpen(x,c,id){
+ if(!x||x.abs||x.pr||x.date!==today())return;const pl=c.plans[x.d];if(!pl||!Array.isArray(x.ex))return;
+ const before=JSON.stringify(x.ex);const has=e=>(e.s||[]).some(z=>num(z.r));
+ for(const r of SESS_SW)if(r.nm.test(c.name||'')&&r.date===x.date)for(const e of x.ex)if(r.sw[e.n]&&!x.ex.some(o=>o.n===r.sw[e.n]))e.n=r.sw[e.n];
+ const mn=NS4_SKIP.test(x.c)?0:4;let fresh=null;const out=[];
+ for(const n of pl.x){let e=x.ex.find(e=>e.n===n);if(!e){fresh=fresh||buildEx(x.c,x.d,id,mn);e=fresh.find(f=>f.n===n)||{n,s:[{k:0,r:0}],note:''}}out.push(e)}
+ for(const e of x.ex)if(!pl.x.includes(e.n)&&(has(e)||e.ad||(e.note||'').trim()))out.push(e);
+ for(const e of out){e.s=e.s&&e.s.length?e.s:[{k:0,r:0}];while(mn&&e.s.length<mn)e.s.push({k:num(e.s[e.s.length-1].k),r:0})}
+ x.ex=out;if(JSON.stringify(out)!==before)save(id);
+}
 function renderWork(){
  const x=sess[view.sid];if(!x){view={v:'home'};return renderHome()}
  const c=clients().find(k=>k.id===x.c)||client();const p=c.plans[x.d]||{l:x.d};
+ syncOpen(x,c,view.sid);
  head(`${p.l} · ${c.name}`,`<span id="sync">${esc(syncTxt)}</span>`,true);
  if(x.abs){barwrap.innerHTML='';app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px;font-size:26px">${esc(c.name)} nije došao</h2><p class="muted" style="margin:0 0 12px">${fDY(x.date)} · ${esc(p.l)}. Ne ulazi u napredak ni u ciklus.</p><div class="btns"><button class="btn" data-a="att" data-sid="${esc(view.sid)}">Ipak je došao</button></div></div><button class="danger" data-a="delsess">Obriši ovaj unos</button>`;return}
  const row=document.querySelector('header .row');const di=document.createElement('input');di.type='date';di.value=x.date;di.dataset.f='date';di.setAttribute('aria-label','Datum treninga');row.append(di);
@@ -580,7 +593,7 @@ document.addEventListener('click',ev=>{
  if(view.v!=='work'&&view.v!=='pwork')return;
  const card=b.closest('.ex'),sid=(card&&card.dataset.sid)||view.sid,x=sess[sid];if(!x)return;
  if(a==='delsess'&&view.v==='work'){if(armed!=='del'){armed='del';b.textContent='Sigurno? Dodirni opet za brisanje';return}delTok[view.sid]=tokOf(sess[view.sid].c);delete sess[view.sid];save(view.sid,true);return go({v:'home'})}
- if(a==='addex'&&view.v==='work'){const n=document.getElementById('nx').value.trim();if(!n)return;const l=lastEx(x.c,n,view.sid);const f=l&&l.e.s.find(s=>num(s.r));x.ex.push({n,s:[f?{k:num(f.k),r:num(f.r)}:{k:0,r:0}],note:''});save(view.sid);renderWork();return}
+ if(a==='addex'&&view.v==='work'){const n=document.getElementById('nx').value.trim();if(!n)return;const l=lastEx(x.c,n,view.sid);const f=l&&l.e.s.find(s=>num(s.r));x.ex.push({n,s:[f?{k:num(f.k),r:num(f.r)}:{k:0,r:0}],note:'',ad:1});save(view.sid);renderWork();return}
  if(!card)return;const e=x.ex[+card.dataset.i];
  if(a==='addset'){const p=e.s[e.s.length-1]||{k:0,r:0};e.s.push({k:num(p.k),r:num(p.r)});card.querySelector('.sets').insertAdjacentHTML('beforeend',setRow(e,e.s.length-1));card.querySelector('.exfoot .muted').textContent=`${e.s.length} serij${e.s.length<5?'e':'a'} · volumen`;updEx(card);save(sid);return}
  const r=b.closest('.set');if(!r)return;const j=+r.dataset.j,s=e.s[j];
