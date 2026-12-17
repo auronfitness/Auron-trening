@@ -182,9 +182,9 @@ const IVAN={
  E:{l:'Trening E – noge i ruke',dan:'Petak',x:['Prednji čučanj','Hodajući iskorak bučice','Nožna fleksija ležeća','Listovi sjedeći','EZ biceps','Triceps sajla (uže)']}
 };
 const ROKO={
- A:{l:'Trening A – gornji',dan:'Ponedjeljak',x:['Bench Smith','Veslanje na spravi','Potisak ramena Smith','Prsni fly','Triceps sajla','Hiperekstenzija leđa']},
- B:{l:'Trening B – noge',dan:'Srijeda',x:['Hack čučanj','Leg press','Nožna ekstenzija','Nožna fleksija','Listovi','Dead bug']},
- C:{l:'Trening C – gornji',dan:'Petak',x:['Kosi bench bučice','Lat pulldown','Stražnji fly','Veslanje na spravi','Triceps sajla','Hiperekstenzija leđa']}
+ A:{l:'Trening A – ponedjeljak',dan:'Ponedjeljak',x:['Bench Smith','Veslanje na spravi','Potisak ramena Smith','Prsni fly','Triceps sajla','Hiperekstenzija leđa']},
+ B:{l:'Trening B – srijeda',dan:'Srijeda',x:['Hack čučanj','Leg press','Nožna ekstenzija','Nožna fleksija','Listovi','Dead bug']},
+ C:{l:'Trening C – petak',dan:'Petak',x:['Kosi bench bučice','Lat pulldown','Stražnji fly','Veslanje na spravi','Triceps sajla','Hiperekstenzija leđa']}
 };
 const ANJA={
  A:{l:'Trening A',dan:'Ponedjeljak',x:['RDL','Leg press','Veslanje u pretklonu EZ','Prsni fly','Hiperekstenzija 45°','Abdukcija ramena','Dead bug']},
@@ -205,7 +205,7 @@ const VLADO=vmPl(rot(VM_A),rot(VM_B),rot(['Hex bar čučanj'].concat(VM_C.slice(
 // Gotovi klijenti: dodaju se treneru jednom, nakon toga ih uređuje u aplikaciji
 const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF},{id:'ivana',name:'Ivana Ron.',plans:IVANA,nap:IVANA_NAP}];
 // Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
-const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'mate-v1',c:'mate',name:'Mate Perković',set:MATE,nap:MATE_NAP,zag:MATE_ZAG,mk:1},{id:'mate-v2',c:'mate',name:'Mate Perković',set:MATE},{id:'mario-v1',c:'mario',nm:/^mario/i,name:'Mario',set:MARIO,nap:'',zag:'',mk:1},{id:'vlado-v1',c:'vlado',nm:/^vlad/i,name:'Vlado',set:VLADO,nap:'',zag:'',mk:1},{id:'vm-nap-0',c:'mario',nm:/^mario/i,nap:'',zag:''},{id:'vm-nap-1',c:'vlado',nm:/^vlad/i,nap:'',zag:''},{id:'mario-goblet-1',c:'mario',nm:/^mario/i,sw:MARIO_SW},{id:'mario-list-1',c:'mario',nm:/^mario/i,ins:{B:[['Listovi sprava',99]]}},{id:'vlado-list-1',c:'vlado',nm:/^vlad/i,ins:{B:[['Listovi sprava',-1]]}},{id:'mario-list-2',c:'mario',nm:/^mario/i,mv:{B:['Listovi sprava',3]}},{id:'vlado-list-2',c:'vlado',nm:/^vlad/i,mv:{B:['Listovi sprava',2]}},{id:'par-vm-ime-1',ren:{id:'vm',name:'Vlado i Mario'}},{id:'par-vm-1',pair:{id:'vm',name:'Vlado i Mario',m:[['mario',/^mario/i],['vlado',/^vlad/i]]}},{id:'anja-v1',c:'anja',nm:/^anja/i,name:'Anja Buller',set:ANJA,nap:ANJA_NAP,zag:ANJA_ZAG,mk:1},{id:'anja-v2',c:'anja',nm:/^anja/i,set:ANJA},{id:'anja-v3',c:'anja',nm:/^anja/i,nap:ANJA_NAP},{id:'anja-v4',c:'anja',nm:/^anja/i,set:ANJA,kg:{A:{'Veslanje u pretklonu EZ':[10,10,10,10],'Hiperekstenzija 45°':[10,10,10,10]}}},{id:'anja-v5',c:'anja',nm:/^anja/i,sw:{'Prsni fly sprava (jastučići)':'Prsni fly','Abdukcija ramena sprava':'Abdukcija ramena'}},{id:'anja-v6',c:'anja',nm:/^anja/i,ins:{C:[['Hex bar deadlift',0]]}},{id:'ivan-v1',c:'ivan',name:'Ivan Ronkulin',set:IVAN,nap:'',zag:'',mk:1},{id:'ivan-v2',c:'ivan',set:IVAN},{id:'ivan-smith-1',c:'ivan',sw:{'Stražnji čučanj':'Smith čučanj'}},{id:'anja-v7',c:'anja',nm:/^anja/i,ins:{A:[['RDL',0]]},kg:{A:{'RDL':[12.5,15,15,15],'Veslanje u pretklonu EZ':[10,10,10,10],'Hiperekstenzija 45°':[10,10,10,10]}}},{id:'ivan-v3',c:'ivan',set:IVAN},{id:'roko-v1',c:'roko',nm:/^roko/i,name:'Roko Miki',set:ROKO,nap:'',zag:'',mk:1},{id:'roko-v2',c:'roko',nm:/^roko/i,set:ROKO},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
+const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'mate-v1',c:'mate',name:'Mate Perković',set:MATE,nap:MATE_NAP,zag:MATE_ZAG,mk:1},{id:'mate-v2',c:'mate',name:'Mate Perković',set:MATE},{id:'mario-v1',c:'mario',nm:/^mario/i,name:'Mario',set:MARIO,nap:'',zag:'',mk:1},{id:'vlado-v1',c:'vlado',nm:/^vlad/i,name:'Vlado',set:VLADO,nap:'',zag:'',mk:1},{id:'vm-nap-0',c:'mario',nm:/^mario/i,nap:'',zag:''},{id:'vm-nap-1',c:'vlado',nm:/^vlad/i,nap:'',zag:''},{id:'mario-goblet-1',c:'mario',nm:/^mario/i,sw:MARIO_SW},{id:'mario-list-1',c:'mario',nm:/^mario/i,ins:{B:[['Listovi sprava',99]]}},{id:'vlado-list-1',c:'vlado',nm:/^vlad/i,ins:{B:[['Listovi sprava',-1]]}},{id:'mario-list-2',c:'mario',nm:/^mario/i,mv:{B:['Listovi sprava',3]}},{id:'vlado-list-2',c:'vlado',nm:/^vlad/i,mv:{B:['Listovi sprava',2]}},{id:'par-vm-ime-1',ren:{id:'vm',name:'Vlado i Mario'}},{id:'par-vm-1',pair:{id:'vm',name:'Vlado i Mario',m:[['mario',/^mario/i],['vlado',/^vlad/i]]}},{id:'anja-v1',c:'anja',nm:/^anja/i,name:'Anja Buller',set:ANJA,nap:ANJA_NAP,zag:ANJA_ZAG,mk:1},{id:'anja-v2',c:'anja',nm:/^anja/i,set:ANJA},{id:'anja-v3',c:'anja',nm:/^anja/i,nap:ANJA_NAP},{id:'anja-v4',c:'anja',nm:/^anja/i,set:ANJA,kg:{A:{'Veslanje u pretklonu EZ':[10,10,10,10],'Hiperekstenzija 45°':[10,10,10,10]}}},{id:'anja-v5',c:'anja',nm:/^anja/i,sw:{'Prsni fly sprava (jastučići)':'Prsni fly','Abdukcija ramena sprava':'Abdukcija ramena'}},{id:'anja-v6',c:'anja',nm:/^anja/i,ins:{C:[['Hex bar deadlift',0]]}},{id:'ivan-v1',c:'ivan',name:'Ivan Ronkulin',set:IVAN,nap:'',zag:'',mk:1},{id:'ivan-v2',c:'ivan',set:IVAN},{id:'ivan-smith-1',c:'ivan',sw:{'Stražnji čučanj':'Smith čučanj'}},{id:'anja-v7',c:'anja',nm:/^anja/i,ins:{A:[['RDL',0]]},kg:{A:{'RDL':[12.5,15,15,15],'Veslanje u pretklonu EZ':[10,10,10,10],'Hiperekstenzija 45°':[10,10,10,10]}}},{id:'ivan-v3',c:'ivan',set:IVAN},{id:'roko-v1',c:'roko',nm:/^roko/i,name:'Roko Miki',set:ROKO,nap:'',zag:'',mk:1},{id:'roko-v2',c:'roko',nm:/^roko/i,set:ROKO},{id:'roko-v3',c:'roko',nm:/^roko/i,set:ROKO},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
 const KG=2.5;
 const app=document.getElementById('app'),barwrap=document.getElementById('barwrap');
@@ -441,7 +441,7 @@ function rtHtml(){
  return `<div class="tmr${RT.done?' done':''}"><span class="tt">${RT.done?'Nova serija!':'Odmor'}</span><button class="tb" data-a="rt" data-s="60">⏱ 1:00</button><button class="tb" data-a="rt" data-s="120">⏱ 2:00</button></div>`;
 }
 function rtDraw(){const w=document.getElementById('rtw');if(w)w.innerHTML=rtHtml()}
-function rtWav(seg){const sr=22050,f=2400,n=Math.round(seg.reduce((a,x)=>a+x[0],0)*sr),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+function rtWav(seg,sr){sr=sr||22050;const f=2400,n=Math.round(seg.reduce((a,x)=>a+x[0],0)*sr),b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  // 2,4 kHz (uho je tu najosjetljivije) i blago "odrezan" sinus = glasniji, prodorniji ton
  let i=0;for(const [d,on] of seg){const m=Math.round(d*sr);for(let j=0;j<m&&i<n;j++,i++){const env=on?Math.min(1,j/120,(m-j)/240):0;const x=Math.max(-1,Math.min(1,2.2*Math.sin(2*Math.PI*f*j/sr)));v.setInt16(44+i*2,on?Math.round(x*env*32000):0,true)}}
@@ -452,7 +452,17 @@ function rtUnlock(){
  RT.snd=RT.snd||{};
  for(const k in RT_SND){try{let s=RT.snd[k];if(!s){s=RT.snd[k]={a:new Audio(rtWav(RT_SND[k])),ok:false};s.a.preload='auto';s.a.volume=1}const a=s.a;if(!s.ok){a.muted=true;const p=a.play();const f=()=>{a.pause();a.currentTime=0;a.muted=false;s.ok=true};p&&p.then?p.then(f,()=>{a.muted=false}):f()}}catch(e){}}
 }
+// Pozadinska traka: cijeli odmor kao jedna audio datoteka (tišina + zvuk na -10 s + kraj),
+// pa zvoni i kad je ekran ugašen (iOS ne zaustavlja audio koji već svira, a zaustavi JS timere)
+function rtBgStop(){try{if(RT.bg){RT.bg.pause();if(RT.bgu)URL.revokeObjectURL(RT.bgu)}}catch(e){}RT.bg=null;RT.bgu=null;RT.bgOn=false}
+function rtBgStart(){
+ rtBgStop();RT.bgDone=false;const d=Math.max(0,(RT.end-Date.now())/1000);if(!d)return;
+ const seg=d>10.5?[[d-10,0]].concat(RT_SND.w10,[[10-.3,0]]):[[d,0]];
+ try{RT.bgu=rtWav(seg.concat(RT_SND.end,[[.5,0]]),11025);const a=new Audio(RT.bgu);a.volume=1;RT.bg=a;RT.bgOn=true;
+  const p=a.play();if(p&&p.catch)p.catch(()=>{RT.bgOn=false});a.onended=()=>{RT.bgOn=false;RT.bgDone=true}}catch(e){RT.bgOn=false}
+}
 function rtTone(k,ds,vib){
+ if(RT.bgOn&&RT.bg&&!RT.bg.paused){try{navigator.vibrate&&navigator.vibrate(vib)}catch(e){}return}
  try{const s=RT.snd&&RT.snd[k];if(s&&s.ok){s.a.currentTime=0;s.a.muted=false;const p=s.a.play();if(p&&p.catch)p.catch(()=>{});try{navigator.vibrate&&navigator.vibrate(vib)}catch(e){}return}}catch(e){}
  try{const c=RT.ac;if(c){const t=c.currentTime;ds.forEach(([d,l])=>{const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=2400;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.9,t+d+.01);g.gain.setValueAtTime(.9,t+d+l-.03);g.gain.exponentialRampToValueAtTime(.0001,t+d+l);o.connect(g);g.connect(c.destination);o.start(t+d);o.stop(t+d+l+.02)})}}catch(e){}
  try{navigator.vibrate&&navigator.vibrate(vib)}catch(e){}
@@ -462,7 +472,7 @@ function rtWarn(){rtTone('w10',[[0,.3]],[200])}
 function rtTick(){
  if(!RT.end){clearInterval(RT.iv);RT.iv=null;return}
  const left=Math.ceil((RT.end-Date.now())/1000);
- if(left<=0){RT.end=0;RT.done=true;clearInterval(RT.iv);RT.iv=null;rtBeep();rtDraw();clearTimeout(RT.dt);RT.dt=setTimeout(()=>{RT.done=false;rtDraw()},15000);return}
+ if(left<=0){RT.end=0;RT.done=true;clearInterval(RT.iv);RT.iv=null;if(!RT.bgDone)rtBeep();rtDraw();clearTimeout(RT.dt);RT.dt=setTimeout(()=>{RT.done=false;rtDraw()},15000);return}
  if(left<=10&&RT.w10!==RT.end){RT.w10=RT.end;rtWarn()}
  const v=document.getElementById('rtv');if(v)v.textContent=mmss(left);else rtDraw();
 }
@@ -470,9 +480,9 @@ function rtAct(a,b){
  if(a==='rt'){
   rtUnlock();
   try{if(!RT.ac){const C=window.AudioContext||window.webkitAudioContext;if(C)RT.ac=new C()}if(RT.ac){RT.ac.resume&&RT.ac.resume();const o=RT.ac.createOscillator(),g=RT.ac.createGain();g.gain.value=0;o.connect(g);g.connect(RT.ac.destination);o.start();o.stop(RT.ac.currentTime+.01)}}catch(e){}
-  RT.end=Date.now()+(+b.dataset.s||60)*1000;RT.done=false;clearTimeout(RT.dt);
- }else if(a==='rtp'){if(RT.end)RT.end+=15000}
- else if(a==='rtx'){RT.end=0;RT.done=false}
+  RT.end=Date.now()+(+b.dataset.s||60)*1000;RT.done=false;clearTimeout(RT.dt);rtBgStart();
+ }else if(a==='rtp'){if(RT.end){RT.end+=15000;rtBgStart()}}
+ else if(a==='rtx'){RT.end=0;RT.done=false;rtBgStop()}
  rtDraw();if(RT.end&&!RT.iv)RT.iv=setInterval(rtTick,250);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&RT.end)rtTick()});
