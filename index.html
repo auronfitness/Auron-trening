@@ -68,6 +68,7 @@ main{max-width:760px;margin:0 auto;padding:16px 12px 190px}
 .step input{width:100%;height:56px;border:0;background:transparent;text-align:center;font-family:"Saira Semi Condensed";font-weight:700;font-size:28px;padding:0}
 .set .x{height:44px;color:var(--mute);font-size:22px;border-radius:8px}
 .setvol{grid-column:2/4;text-align:right;font-size:13px;color:var(--mute);margin:-6px 0 4px}
+.setprev{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:-6px 0 0;font-size:13px;color:var(--mute);text-align:center}
 .setft{grid-column:1/5;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-4px 0 2px}
 .setft .setvol{margin:0}
 .rtb{min-height:40px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--acc);font-weight:600;font-size:14px}
@@ -362,9 +363,9 @@ function renderHome(){
 }
 function buildEx(cid,day,id,min){
  const c=clients().find(k=>k.id===cid)||client(),p=c.plans[day];
- return p.x.map(n=>{const l=lastEx(cid,n,id);const f=l&&(l.e.s||[]).find(x=>num(x.r));const pk=p.kg&&p.kg[n],ls=f&&(pk||min)?(l.e.s||[]).filter(x=>num(x.r)).map(x=>({k:num(x.k),r:0})):null;
+ return p.x.map(n=>{const l=lastEx(cid,n,id);const f=l&&(l.e.s||[]).find(x=>num(x.r));const pk=p.kg&&p.kg[n],ls=f?(l.e.s||[]).filter(x=>num(x.r)).map(x=>({k:num(x.k),r:0})):null;
   const s=ls&&ls.length?ls:f?[{k:num(f.k),r:num(f.r)}]:pk?pk.map(k=>({k,r:0})):[{k:0,r:0}];
-  while(min&&s.length<min)s.push({k:num(s[s.length-1].k),r:0});return {n,s,note:''}});
+  while(min&&s.length<min)s.push({k:num(s[s.length-1].k),r:0});return {n,s,note:l&&l.e.note?l.e.note:''}});
 }
 const NS4_SKIP=/^(mario|vlado)$/; // svi ostali: 4 serije po vježbi
 function newSession(day,cid,o){
@@ -387,12 +388,12 @@ function hint(l){
  return '';
 }
 const rest=n=>60;
-function setRow(e,j){
- const s=e.s[j];
+function setRow(e,j,l){
+ const s=e.s[j],ps=l&&(l.e.s||[]).filter(x=>num(x.r))[j];
  return `<div class="set" data-j="${j}"><div class="n">${j+1}</div>
  <div class="step"><button data-a="kg-" aria-label="Manje kg">−</button><input inputmode="decimal" data-f="k" value="${num(s.k)?fin(num(s.k)):''}" placeholder="0" aria-label="Kilaža serije ${j+1}"><button data-a="kg+" aria-label="Više kg">+</button></div>
  <div class="step"><button data-a="r-" aria-label="Manje ponavljanja">−</button><input inputmode="numeric" data-f="r" value="${num(s.r)||''}" placeholder="0" aria-label="Ponavljanja serije ${j+1}"><button data-a="r+" aria-label="Više ponavljanja">+</button></div>
- <button class="x" data-a="del" aria-label="Obriši seriju">×</button>
+ <button class="x" data-a="del" aria-label="Obriši seriju">×</button>${ps?`<div class="setprev"><span></span><span>prošli put: ${num(ps.r)}</span></div>`:''}
  <div class="setft"><button class="rtb" data-a="rt" data-s="${rest(e.n)}">⏱ Odmor ${mmss(rest(e.n))}</button><span class="setvol" data-sv>${vol(s)?fmt(vol(s))+' kg':''}</span></div></div>`;
 }
 function exCard(x,e,i,sid,who,rg){
@@ -400,7 +401,7 @@ function exCard(x,e,i,sid,who,rg){
  return `<section class="card ex" data-i="${i}" data-sid="${esc(sid)}"${rg?` data-rg="${rg.join(',')}"`:''}${who?` data-who="${esc(who)}"`:''}>${who?`<div class="who">${esc(who)}</div>`:''}<h3>${esc(e.n)}</h3>
  <div class="last">${l?`Prošli put (${fD(l.s.date)}): ${esc(setsTxt(l.e))} — ${fmt(exVol(l.e))} kg`:(e.s.length>1&&e.s.some(z=>num(z.k))?'Prvi put — početne kilaže iz plana. Ako je lako ili teško, promijeni s − / +.':'Prvi put — nema prošlog unosa')}</div>${rg&&ra>0?'':hint(l)}
  <div class="heads"><span></span><span>kg</span><span>ponavljanja</span><span></span></div>
- <div class="sets">${e.s.map((s,j)=>j>=ra&&j<rb?setRow(e,j):'').join('')}</div>
+ <div class="sets">${e.s.map((s,j)=>j>=ra&&j<rb?setRow(e,j,l):'').join('')}</div>
  ${rg&&ra===0?'':'<button class="add" data-a="addset">+ Dodaj seriju</button>'}
  <div class="exfoot"><span class="muted">${e.s.length} serij${e.s.length===1?'a':e.s.length<5?'e':'a'} · volumen</span><span><span class="big" data-ev>${fmt(exVol(e))} kg</span> <span data-ed>${delta(exVol(e),l&&exVol(l.e))}</span></span></div>
  ${rg?'':'<button class="rtb" style="margin-top:10px" data-a="rt" data-s="120">⏱ Odmor do iduće vježbe 2:00</button>'}
@@ -672,7 +673,7 @@ document.addEventListener('click',ev=>{
  if(a==='delsess'&&view.v==='work'){if(armed!=='del'){armed='del';b.textContent='Sigurno? Dodirni opet za brisanje';return}delTok[view.sid]=tokOf(sess[view.sid].c);delete sess[view.sid];save(view.sid,true);return go({v:'home'})}
  if(a==='addex'&&view.v==='work'){const n=document.getElementById('nx').value.trim();if(!n)return;const l=lastEx(x.c,n,view.sid);const f=l&&l.e.s.find(s=>num(s.r));x.ex.push({n,s:[f?{k:num(f.k),r:num(f.r)}:{k:0,r:0}],note:'',ad:1});save(view.sid);renderWork();return}
  if(!card)return;const e=x.ex[+card.dataset.i];
- if(a==='addset'){const p=e.s[e.s.length-1]||{k:0,r:0};e.s.push({k:num(p.k),r:num(p.r)});card.querySelector('.sets').insertAdjacentHTML('beforeend',setRow(e,e.s.length-1));card.querySelector('.exfoot .muted').textContent=`${e.s.length} serij${e.s.length<5?'e':'a'} · volumen`;updEx(card);save(sid);return}
+ if(a==='addset'){const p=e.s[e.s.length-1]||{k:0,r:0};e.s.push({k:num(p.k),r:num(p.r)});card.querySelector('.sets').insertAdjacentHTML('beforeend',setRow(e,e.s.length-1,lastEx((sess[card.dataset.sid]||x).c,e.n,card.dataset.sid,(sess[card.dataset.sid]||x).date)));card.querySelector('.exfoot .muted').textContent=`${e.s.length} serij${e.s.length<5?'e':'a'} · volumen`;updEx(card);save(sid);return}
  const r=b.closest('.set');if(!r)return;const j=+r.dataset.j,s=e.s[j];
  if(a==='del'){e.s.splice(j,1);if(!e.s.length)e.s.push({k:0,r:0});const i=+card.dataset.i;card.outerHTML=exCard(x,e,i,sid,card.dataset.who,card.dataset.rg?card.dataset.rg.split(',').map(Number):null);save(sid);updTot();return}
  if(a==='kg+'||a==='kg-'){s.k=Math.max(0,Math.round((num(s.k)+(a==='kg+'?KG:-KG))*100)/100);r.querySelector('[data-f=k]').value=s.k?fin(s.k):''}
