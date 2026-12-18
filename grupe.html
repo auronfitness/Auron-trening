@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auron Grupe</title>
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="grupe-manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Auron Grupe">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111;--card:#1b1b1b;--ink:#ececec;--mute:#9b9d9f;--line:#2e2e2e;--acc:#bcb362;--field:#0c0c0c;--down:#ff8a70;--silver:linear-gradient(180deg,#e6e7e8,#a7a9ac)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Saira Semi Condensed",Barlow,sans-serif;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;font-size:16px;color:var(--ink)}
+header{background:#0a0a0a;padding:12px;border-bottom:1px solid var(--line)}
+header .in{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header img{height:36px;width:auto}
+header h1{font-size:26px;line-height:1.1;flex:1;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+#who{font-size:14px;color:var(--acc);font-weight:600;padding:8px 4px;min-height:40px;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{max-width:620px;margin:0 auto;padding:12px 10px 40px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:0 0 12px;border:1px solid var(--line)}
+.muted{color:var(--mute)}
+.msg{min-height:22px;font-size:14px;color:var(--acc);margin-top:10px}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.field input,.field select{width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--field)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 64px;gap:6px;margin:6px 0}
+.row input{min-height:44px;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--field);width:100%}
+.mine{background:linear-gradient(135deg,#25230f,#1b1b1b 70%);border:1px solid #4a4626;border-radius:18px;padding:16px;margin:0 0 14px}
+.mine small{color:var(--acc);font-weight:600;font-size:13px}
+.mine h2{font-size:30px;line-height:1.1;margin:2px 0}
+.mine p{margin:4px 0 12px;color:var(--mute);font-size:15px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:46px;padding:8px 16px;border-radius:12px;background:var(--acc);color:#111;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.danger{background:transparent;color:var(--down);border:2px solid #5a2c22}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:14px}
+.btn[disabled]{opacity:.4;cursor:default}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 10px}
+.g.me{border-color:var(--acc)}
+.top{display:flex;align-items:baseline;gap:10px}
+.top h3{font-size:22px;flex:1}
+.cnt{font-weight:700;font-family:"Saira Semi Condensed";font-size:18px}
+.cnt.full{color:var(--down)}
+.when{color:var(--mute);font-size:14px;margin:0 0 10px}
+.seats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.seat{height:40px;border-radius:10px;background:var(--field);border:2px dashed #333;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#555;text-align:center;line-height:1.1;padding:2px;overflow:hidden}
+.seat.t{background:#3a3a3a;border:0;color:#ddd}
+.seat.l{background:#4a4626;border:0;color:#f1ebb4}
+.seat.you{background:var(--acc);border:0;color:#111}
+.seat svg{width:11px;height:11px;margin-right:2px;flex:none}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:4px 4px 14px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.list{margin:0 0 8px;padding:0;list-style:none;font-size:15px}
+.list li{display:flex;align-items:center;gap:6px;padding:6px 0;border-top:1px solid #262626;flex-wrap:wrap}
+.list li>span:first-child{flex:1;overflow-wrap:anywhere}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#4a4626;color:#f1ebb4;font-weight:600}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(460px,94vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{margin:0 0 4px;font-size:24px}
+</style>
+</head>
+<body>
+<header><div class="in"><img src="logo.png" alt="AURON"><h1>Grupni treninzi</h1><button id="who" hidden></button></div></header>
+<main id="app"><p class="muted">Učitavam…</p></main>
+<dialog id="dlg"></dialog>
+<script src="config.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script>
+// Grupni treninzi. Postavke su u cfg/grupe:
+//   {admin: uid, treneri: [emailovi], klijenti: [emailovi], imena: {email: ime}, g: {id: {n: naziv, w: termin, m: broj mjesta, r: redoslijed}}}
+// Svako mjesto je jedan dokument gs/{grupa}_{broj mjesta}. Pravila dopuštaju create samo na prazno mjesto,
+// pa se grupa ne može prepuniti, a tuđe mjesto se ne može preuzeti. Zaključano mjesto vlasnik mora otključati prije promjene.
+{
+const $=id=>document.getElementById(id),app=$('app'),dlg=$('dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lockIco='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v13h14V9h-2zm-8 0V7a3 3 0 0 1 6 0v2H9z"/></svg>';
+let user=null,mail='',cfg=null,seats={},fs=null,cfgUnsub=null,seatUnsub=null,busy=false;
+
+firebase.initializeApp(window.FB_CONFIG);fs=firebase.firestore();
+const FV=firebase.firestore.FieldValue;
+const isAdm=()=>!!(cfg&&user&&cfg.admin===user.uid);
+const isTr=()=>isAdm()||!!(cfg&&(cfg.treneri||[]).includes(mail));
+const nameOf=e=>(cfg&&cfg.imena&&cfg.imena[e])||e.split('@')[0];
+const groups=()=>Object.entries(cfg&&cfg.g||{}).map(([id,v])=>({id,...v})).sort((a,b)=>(a.r||0)-(b.r||0)||a.id.localeCompare(b.id));
+const inGroup=id=>Object.values(seats).filter(s=>s.g===id).sort((a,b)=>a.s-b.s);
+const seatOf=e=>Object.entries(seats).find(([,s])=>s.e===e);
+
+firebase.auth().onAuthStateChanged(u=>{
+  user=u;mail=u&&u.email?u.email.toLowerCase():'';cfg=null;seats={};
+  if(cfgUnsub){cfgUnsub();cfgUnsub=null}if(seatUnsub){seatUnsub();seatUnsub=null}
+  if(!u)return renderLogin();
+  start();
+});
+function start(){
+  app.innerHTML='<p class="muted">Učitavam…</p>';
+  cfgUnsub=fs.doc('cfg/grupe').onSnapshot({includeMetadataChanges:true},d=>{
+    if(d.metadata.hasPendingWrites)return;
+    if(!d.exists){cfg=null;return renderSetup()}
+    cfg=d.data();
+    if(!seatUnsub)listenSeats();
+    render();
+  },e=>noAccess(/permission/.test(e.code||'')?'Tvoj račun ('+mail+') još nema pristup grupama. Javi treneru da te doda.':'Greška: '+(e.code||e.message)));
+}
+function listenSeats(){
+  seatUnsub=fs.collection('gs').onSnapshot(q=>{seats={};q.forEach(d=>seats[d.id]=d.data());render()},e=>noAccess('Mjesta se nisu učitala ('+(e.code||e.message)+').'));
+}
+function noAccess(t){$('who').hidden=true;app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Nema pristupa</h2><p class="muted">${esc(t)}</p><div class="btns"><button class="btn ghost" data-a="retry">Probaj ponovo</button><button class="btn ghost" data-a="out">Odjava</button></div></div>`}
+function renderLogin(){
+  $('who').hidden=true;
+  app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Prijavi se</h2><p class="muted" style="margin:0 0 6px">Ako nemaš račun, upiši email koji si dao treneru, smisli lozinku i klikni „Napravi račun”.</p>
+  <label for="em">Email</label><div class="field"><input id="em" type="email" autocomplete="username" inputmode="email"></div>
+  <label for="pw">Lozinka (najmanje 6 znakova)</label><div class="field"><input id="pw" type="password" autocomplete="current-password"></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" data-a="in">Prijava</button><button class="btn ghost" data-a="up">Napravi račun</button></div><div class="msg" id="lm"></div></div>`;
+}
+// Prvo postavljanje: smije ga napraviti samo administrator Teretane (cfg/prostor.admin), tj. Ivanov račun.
+function renderSetup(){
+  $('who').hidden=true;
+  app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Grupe još nisu postavljene</h2><p class="muted">Postavlja ih Ivan svojim računom. Napravit će se 4 grupe po 6 mjesta, a nazive i vrijeme mijenjaš poslije.</p><div class="btns"><button class="btn" data-a="setup">Postavi grupe</button><button class="btn ghost" data-a="out">Odjava</button></div><div class="msg" id="dm"></div></div>`;
+}
+async function setup(){
+  const g={};['Pon i Sri 07:00','Pon i Sri 18:00','Uto i Čet 19:00','Sub 09:00'].forEach((w,i)=>g['g'+(i+1)]={n:'Grupa '+(i+1),w,m:6,r:i+1});
+  try{await fs.doc('cfg/grupe').set({admin:user.uid,treneri:[],klijenti:[],imena:{},g})}
+  catch(e){$('dm').textContent='Nije uspjelo ('+(e.code||'')+'). Grupe postavlja samo administrator Teretane, a u Firebaseu moraju biti objavljena nova pravila.'}
+}
+
+function seatHtml(s,me){
+  if(!s)return '<div class="seat">slobodno</div>';
+  const you=s.e===me;
+  return `<div class="seat ${you?'you':s.l?'l':'t'}">${s.l?lockIco:''}${esc(you?'Ti':s.n)}</div>`;
+}
+function render(){
+  if(!user||!cfg||dlg.open&&busy)return;
+  const w=$('who');w.hidden=false;w.textContent=isTr()?nameOf(mail)+' (trener)':nameOf(mail);
+  const tr=isTr(),mine=seatOf(mail),gs=groups();
+  let h='';
+  if(tr)h+=`<div class="tools"><button class="btn ghost sm" data-a="cfg">Grupe i termini</button><button class="btn ghost sm" data-a="kl">Klijenti</button>${isAdm()?'<button class="btn ghost sm" data-a="tr">Treneri</button>':''}</div>`;
+  if(!tr||mine){
+    h+='<div class="mine">';
+    if(mine){const[id,s]=mine,g=cfg.g[s.g]||{n:'Grupa',w:''};
+      h+=`<small>Tvoj termin</small><h2>${esc(g.n)}</h2><p>${esc(g.w)} · ${s.l?'mjesto je zaključano i tvoje je. Za promjenu ga prvo otključaj.':'mjesto je tvoje dok ga ne promijeniš.'}</p>
+      <div class="btns">${s.l?'<button class="btn ghost" data-a="unlock" data-id="'+id+'">Otključaj</button>':'<button class="btn" data-a="lock" data-id="'+id+'">Zaključaj termin</button>'}<button class="btn danger" data-a="leave" data-id="${id}"${s.l?' disabled':''}>Odjavi se</button></div>`;
+    }else h+='<small>Nisi upisan</small><h2>Odaberi termin</h2><p>Klikni „Uđi” kod grupe koja ima slobodno mjesto.</p>';
+    h+='</div>';
+  }
+  h+='<div class="leg">'+(tr?'':'<span><i style="background:var(--acc)"></i>Ti</span>')+'<span><i style="background:#4a4626"></i>Zaključano</span><span><i style="background:#3a3a3a"></i>Zauzeto</span><span><i style="border:2px dashed #444"></i>Slobodno</span></div>';
+  if(!gs.length)h+='<p class="muted">Još nema grupa.</p>';
+  for(const g of gs){
+    const list=inGroup(g.id),n=list.length,full=n>=g.m,isMine=mine&&mine[1].g===g.id,cells=[];
+    for(let i=0;i<Math.max(g.m,n);i++)cells.push(seatHtml(list[i],tr?'':mail));
+    h+=`<div class="g${isMine?' me':''}"><div class="top"><h3>${esc(g.n)}</h3><span class="cnt${full?' full':''}">${n}/${g.m}</span></div><p class="when">${esc(g.w)}</p><div class="seats">${cells.join('')}</div>`;
+    if(tr){
+      h+='<ul class="list">'+list.map(s=>{const id=s.g+'_'+s.s;return `<li><span>${esc(s.n)} <span class="muted" style="font-size:13px">${esc(s.e)}</span></span>${s.l?'<span class="tag">zaključano</span>':''}<button class="btn ghost sm" data-a="move" data-id="${id}">Prebaci</button>${s.l?`<button class="btn ghost sm" data-a="unlock" data-id="${id}">Otključaj</button>`:''}<button class="btn danger sm" data-a="rm" data-id="${id}">Makni</button></li>`}).join('')+'</ul>';
+      if(!full)h+=`<button class="btn ghost sm" data-a="addto" data-g="${g.id}">+ Upiši klijenta</button>`;
+    }else if(!isMine){
+      const locked=mine&&mine[1].l;
+      h+=full?'<button class="btn ghost" disabled>Puno</button>':`<button class="btn" data-a="join" data-g="${g.id}"${locked?' disabled title="Prvo otključaj svoj termin"':''}>${mine?'Prebaci se ovdje':'Uđi'}</button>`;
+    }
+    h+='</div>';
+  }
+  app.innerHTML=h;
+}
+
+// Upis u grupu: zauzmi najniže slobodno mjesto; staro mjesto (ako postoji) briše se u istom koraku.
+async function place(gid,e,n,oldId){
+  const g=cfg.g[gid];if(!g)throw new Error('Nema grupe');
+  for(let tries=0;tries<3;tries++){
+    const q=await fs.collection('gs').where('g','==',gid).get({source:'server'}),taken=new Set();q.forEach(d=>taken.add(d.data().s));
+    let s=0;for(let i=1;i<=g.m;i++)if(!taken.has(i)){s=i;break}
+    if(!s)throw{code:'puno'};
+    const b=fs.batch();
+    if(oldId)b.delete(fs.doc('gs/'+oldId));
+    b.set(fs.doc('gs/'+gid+'_'+s),{g:gid,s,e,n:String(n).slice(0,30),l:false,t:Date.now()});
+    try{await b.commit();return}catch(x){if(!/permission/.test(x.code||'')||tries===2)throw x}
+  }
+}
+function errTxt(x){return x.code==='puno'?'Grupa se upravo napunila.':'Nije uspjelo ('+(x.code||x.message||'greška')+').'}
+function flash(t){const m=document.createElement('div');m.className='card';m.style.borderColor='var(--down)';m.textContent=t;app.prepend(m);setTimeout(()=>m.remove(),4000)}
+async function join(gid){
+  const mine=seatOf(mail);
+  try{busy=true;await place(gid,mail,nameOf(mail),mine&&mine[0])}catch(x){flash(errTxt(x))}finally{busy=false}
+}
+async function setLock(id,l){try{await fs.doc('gs/'+id).update({l})}catch(x){flash(errTxt(x))}}
+async function leave(id){try{await fs.doc('gs/'+id).delete()}catch(x){flash(errTxt(x))}}
+
+// Dijalozi za trenere
+function show(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+function openMove(id){
+  const s=seats[id];if(!s)return;
+  const opts=groups().filter(g=>g.id!==s.g&&inGroup(g.id).length<g.m);
+  show(`<h2>Prebaci ${esc(s.n)}</h2><p class="muted">Odaberi grupu sa slobodnim mjestom.${s.l?' Zaključano mjesto se ovime otključava.':''}</p>
+  ${opts.length?`<div class="btns" style="flex-direction:column">${opts.map(g=>`<button class="btn ghost" data-a="moveto" data-id="${id}" data-g="${g.id}">${esc(g.n)} · ${esc(g.w)} (${inGroup(g.id).length}/${g.m})</button>`).join('')}</div>`:'<p>Sve ostale grupe su pune.</p>'}
+  <div class="btns" style="margin-top:12px"><button class="btn ghost" data-a="close">Odustani</button></div><div class="msg" id="dm"></div>`);
+}
+async function moveTo(id,gid){const s=seats[id];try{busy=true;await place(gid,s.e,s.n,id);dlg.close()}catch(x){$('dm').textContent=errTxt(x)}finally{busy=false}}
+function openAddTo(gid){
+  const inAny=new Set(Object.values(seats).map(s=>s.e)),free=(cfg.klijenti||[]).filter(e=>!inAny.has(e)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
+  show(`<h2>Upiši u ${esc(cfg.g[gid].n)}</h2><p class="muted">Klijenti koji nisu ni u jednoj grupi. Novog klijenta dodaješ pod „Klijenti”.</p>
+  ${free.length?`<div class="btns" style="flex-direction:column">${free.map(e=>`<button class="btn ghost" data-a="addone" data-g="${gid}" data-e="${esc(e)}">${esc(nameOf(e))} <span class="muted" style="font-size:13px">${esc(e)}</span></button>`).join('')}</div>`:'<p>Nema slobodnih klijenata.</p>'}
+  <div class="btns" style="margin-top:12px"><button class="btn ghost" data-a="close">Zatvori</button></div><div class="msg" id="dm"></div>`);
+}
+async function addOne(gid,e){try{busy=true;await place(gid,e,nameOf(e));dlg.close()}catch(x){$('dm').textContent=errTxt(x)}finally{busy=false}}
+function openList(kind){
+  const key=kind==='kl'?'klijenti':'treneri',list=(cfg[key]||[]).slice().sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
+  show(`<h2>${kind==='kl'?'Klijenti':'Treneri'}</h2><p class="muted" style="margin:4px 0 10px">${kind==='kl'?'Samo ovi emailovi vide grupe i biraju termin.':'Treneri vide sve, upisuju, prebacuju i miču klijente te mijenjaju grupe.'} Osoba otvori stranicu, upiše taj email, smisli lozinku i klikne „Napravi račun”.</p>
+  ${list.length?list.map(e=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0"><span style="flex:1;overflow-wrap:anywhere"><b>${esc(nameOf(e))}</b><br><span class="muted" style="font-size:13px">${esc(e)}</span></span><button class="btn ghost sm" data-a="lrem" data-k="${kind}" data-e="${esc(e)}">Makni</button></div>`).join(''):'<p class="muted">Još nema nikoga.</p>'}
+  <label for="ln">Ime (prikazuje se u grupi)</label><div class="field"><input id="ln" maxlength="30" autocomplete="off"></div>
+  <label for="le">Email</label><div class="field"><input id="le" type="email" inputmode="email" autocomplete="off"></div>
+  <div class="btns" style="margin-top:12px"><button class="btn" data-a="ladd" data-k="${kind}">Dodaj</button><button class="btn ghost" data-a="close">Zatvori</button></div><div class="msg" id="dm"></div>`);
+}
+async function listAdd(kind){
+  const e=$('le').value.trim().toLowerCase(),n=$('ln').value.trim().slice(0,30),m=$('dm');
+  if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='Upiši ispravan email.';return}
+  if(!n){m.textContent='Upiši ime.';return}
+  try{await fs.doc('cfg/grupe').update({[kind==='kl'?'klijenti':'treneri']:FV.arrayUnion(e),[new firebase.firestore.FieldPath('imena',e)]:n});cfg.imena={...cfg.imena,[e]:n};(cfg[kind==='kl'?'klijenti':'treneri']=cfg[kind==='kl'?'klijenti':'treneri']||[]).includes(e)||cfg[kind==='kl'?'klijenti':'treneri'].push(e);openList(kind)}
+  catch(x){m.textContent=errTxt(x)}
+}
+async function listRem(kind,e){
+  const key=kind==='kl'?'klijenti':'treneri';
+  try{
+    const b=fs.batch();b.update(fs.doc('cfg/grupe'),{[key]:FV.arrayRemove(e)});
+    if(kind==='kl'){const s=seatOf(e);if(s)b.delete(fs.doc('gs/'+s[0]))}
+    await b.commit();cfg[key]=(cfg[key]||[]).filter(x=>x!==e);openList(kind);
+  }catch(x){$('dm').textContent=errTxt(x)}
+}
+function openCfg(){
+  const gs=groups();
+  show(`<h2>Grupe i termini</h2><p class="muted" style="margin:4px 0 6px">Naziv, termin i broj mjesta. Ako smanjiš broj mjesta, tko je već upisan ostaje.</p>
+  <div class="row muted" style="font-size:13px"><span>Naziv</span><span>Termin</span><span>Mjesta</span></div>
+  ${gs.map(g=>`<div class="row" data-g="${g.id}"><input class="gn" maxlength="30" value="${esc(g.n)}" aria-label="Naziv"><input class="gw" maxlength="40" value="${esc(g.w)}" aria-label="Termin"><input class="gm" type="number" min="1" max="30" inputmode="numeric" value="${g.m}" aria-label="Mjesta"></div><div style="text-align:right;margin:-2px 0 6px"><button class="btn danger sm" data-a="gdel" data-g="${g.id}">Obriši ${esc(g.n)}</button></div>`).join('')}
+  <div class="btns" style="margin-top:12px"><button class="btn" data-a="gsave">Spremi</button><button class="btn ghost" data-a="gadd">+ Nova grupa</button><button class="btn ghost" data-a="close">Zatvori</button></div><div class="msg" id="dm"></div>`);
+}
+function readRows(){
+  const g={};dlg.querySelectorAll('.row[data-g]').forEach(r=>{const id=r.dataset.g,o=cfg.g[id]||{};g[id]={n:r.querySelector('.gn').value.trim().slice(0,30)||'Grupa',w:r.querySelector('.gw').value.trim().slice(0,40),m:Math.max(1,Math.min(30,parseInt(r.querySelector('.gm').value)||6)),r:o.r||1}});return g;
+}
+async function saveG(g,extra){
+  try{const b=fs.batch();b.update(fs.doc('cfg/grupe'),{g});(extra||[]).forEach(id=>b.delete(fs.doc('gs/'+id)));await b.commit();cfg.g=g;openCfg();$('dm').textContent='Spremljeno.'}
+  catch(x){$('dm').textContent=errTxt(x)}
+}
+function addG(){const g=readRows(),r=Math.max(0,...Object.values(g).map(x=>x.r||0))+1;g['g'+Date.now().toString(36)]={n:'Grupa '+r,w:'',m:6,r};saveG(g)}
+function delG(id){
+  const n=inGroup(id).length,b=dlg.querySelector(`[data-a=gdel][data-g="${id}"]`);
+  if(n&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Sigurno? '+n+' upisanih se odjavljuje';return}
+  const g=readRows();delete g[id];saveG(g,inGroup(id).map(s=>s.g+'_'+s.s));
+}
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,d=t.dataset;
+  if(a==='in'||a==='up'){const em=$('em').value.trim(),pw=$('pw').value,m=$('lm');if(!em||pw.length<6){m.textContent='Upiši email i lozinku od najmanje 6 znakova.';return}m.textContent='Prijavljujem…';const au=firebase.auth();(a==='in'?au.signInWithEmailAndPassword(em,pw):au.createUserWithEmailAndPassword(em,pw)).catch(e=>{const c=e.code||'';m.textContent=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Pogrešan email ili lozinka.':/email-already-in-use/.test(c)?'Taj email već ima račun, klikni „Prijava”.':/network/.test(c)?'Nema interneta.':'Prijava nije uspjela: '+c});return}
+  if(a==='out'){if(dlg.open)dlg.close();firebase.auth().signOut();return}
+  if(a==='retry'){if(cfgUnsub){cfgUnsub();cfgUnsub=null}if(seatUnsub){seatUnsub();seatUnsub=null}start();return}
+  if(a==='setup')return setup();
+  if(a==='join')return join(d.g);
+  if(a==='lock'||a==='unlock')return setLock(d.id,a==='lock');
+  if(a==='leave')return leave(d.id);
+  if(a==='rm'){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Sigurno?';return}return leave(d.id)}
+  if(a==='move')return openMove(d.id);
+  if(a==='moveto')return moveTo(d.id,d.g);
+  if(a==='addto')return openAddTo(d.g);
+  if(a==='addone')return addOne(d.g,d.e);
+  if(a==='kl'||a==='tr')return openList(a);
+  if(a==='ladd')return listAdd(d.k);
+  if(a==='lrem')return listRem(d.k,d.e);
+  if(a==='cfg')return openCfg();
+  if(a==='gsave')return saveG(readRows());
+  if(a==='gadd')return addG();
+  if(a==='gdel')return delG(d.g);
+  if(a==='close')return dlg.close();
+});
+$('who').addEventListener('click',()=>show(`<h2>${esc(nameOf(mail))}</h2><p class="muted">${esc(mail)}</p><div class="btns"><button class="btn ghost" data-a="out">Odjava</button><button class="btn ghost" data-a="close">Zatvori</button></div>`));
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',render);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pw'||e.target.id==='em'))document.querySelector('[data-a=in]').click()});
+}
+</script>
+</body>
+</html>
