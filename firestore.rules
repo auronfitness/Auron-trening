@@ -49,5 +49,52 @@ service cloud.firestore {
               int(request.resource.data.d.split('-')[1]),
               int(request.resource.data.d.split('-')[2])) < request.time + duration.value(93, 'd'));
     }
+    // Grupni treninzi. cfg/grupe = {admin: uid, treneri: [emailovi], klijenti: [emailovi], imena: {email: ime},
+    //   g: {id: {n, w, m (broj mjesta), r}}}. Postavlja ga administrator Teretane.
+    function grPath() { return /databases/$(database)/documents/cfg/grupe; }
+    function myMail() {
+      return request.auth != null && request.auth.token.email != null ? request.auth.token.email.lower() : '';
+    }
+    function grAdm() {
+      return request.auth != null && exists(grPath()) && get(grPath()).data.admin == request.auth.uid;
+    }
+    function grTr() {
+      return grAdm() || (exists(grPath()) && myMail() != '' && myMail() in get(grPath()).data.treneri);
+    }
+    function grKl() {
+      return exists(grPath()) && myMail() != '' && myMail() in get(grPath()).data.klijenti;
+    }
+    match /cfg/grupe {
+      allow get: if request.auth != null && (!exists(grPath()) || grTr() || grKl());
+      allow create: if isAdm() && request.resource.data.admin == request.auth.uid
+        && request.resource.data.treneri is list && request.resource.data.klijenti is list
+        && request.resource.data.g is map;
+      // Administrator mijenja sve osim sebe; ostali treneri sve osim popisa trenera.
+      allow update: if request.resource.data.admin == resource.data.admin
+        && request.resource.data.treneri is list && request.resource.data.klijenti is list
+        && request.resource.data.g is map
+        && (grAdm() || (grTr() && request.resource.data.treneri == resource.data.treneri));
+    }
+    // Svako mjesto u grupi je dokument gs/{grupa}_{broj}. Create samo na prazno mjesto i samo do broja
+    // mjesta grupe, pa se grupa ne može prepuniti. Klijent upisuje samo sebe; zaključano mjesto ne može
+    // napustiti dok ga ne otključa. Treneri upisuju, prebacuju i miču sve.
+    function seatOk(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['g', 's', 'e', 'n', 'l', 't'])
+        && d.g is string && d.s is int && d.e is string && d.l is bool
+        && d.n is string && d.n.size() <= 30
+        && id == d.g + '_' + string(d.s)
+        && d.s >= 1 && d.s <= get(grPath()).data.g[d.g].m;
+    }
+    match /gs/{id} {
+      allow read: if grTr() || grKl();
+      allow create: if seatOk(id) && (grTr()
+        || (grKl() && request.resource.data.e == myMail() && request.resource.data.l == false));
+      allow update: if (grTr() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['l', 'n'])
+          && request.resource.data.l is bool && request.resource.data.n is string && request.resource.data.n.size() <= 30)
+        || (resource.data.e == myMail() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['l'])
+          && request.resource.data.l is bool);
+      allow delete: if grTr() || (resource.data.e == myMail() && resource.data.l == false);
+    }
   }
 }
