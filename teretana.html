@@ -39,8 +39,13 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .nav .lbl{flex:1;text-align:center;font-family:"Saira Semi Condensed",sans-serif;font-size:20px;font-weight:700}
 .nav button{min-width:48px;min-height:44px;border-radius:12px;border:2px solid var(--line);font-weight:700;font-size:20px}
 .nav .today{font-size:14px;padding:0 10px}
-.wrap{touch-action:pan-y;will-change:transform;border-radius:14px;border:1px solid var(--line);background:var(--card)}
-table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:330px}
+.wrap{touch-action:pan-y;display:flex;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.dv{flex:1;overflow-x:clip}
+table{border-collapse:collapse;table-layout:fixed}
+table.tc{width:44px;flex:none}
+table.dg{width:300%;transform:translateX(calc(-100% / 3 + var(--dx,0px)))}
+table.dg.anim{transition:transform .2s ease-out}
+.wrap td{height:47px}.wrap th{height:46px}
 th,td{border-bottom:1px solid #242424;padding:0}
 th{font-weight:600;font-size:12px;color:var(--mute);padding:6px 0;text-align:center;line-height:1.15;position:sticky;top:58px;background:#151515;z-index:2}
 th b{display:block;font-size:16px;color:var(--ink);font-family:"Saira Semi Condensed",sans-serif}
@@ -134,30 +139,32 @@ function renderName(){
 }
 function listen(){
   if(unsub)unsub();
-  const a=key(week),b=key(addDays(week,6));
-  slots={};render();if(!checked){checked=true;checkExpiring()}
+  const a=key(addDays(week,-7)),b=key(addDays(week,13));
+  render();if(!checked){checked=true;checkExpiring()}
   unsub=fs.collection('p').where('d','>=',a).where('d','<=',b).onSnapshot(q=>{retried=0;slots={};q.forEach(d=>slots[d.id]=d.data());render()},e=>{if(retried<3){retried++;unsub=null;setTimeout(listen,1500);return}app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Nema pristupa</h2><p class="muted">Kalendar se nije učitao (${esc(e.code||e.message)}). Ako je ovo prvo pokretanje, u Firebaseu treba dodati pravila za kalendar.</p><button class="btn ghost" data-a="out">Odjava</button></div>`});
 }
 function render(){
   if(!user||!name||editing)return;
   const w=$('who');w.hidden=false;w.textContent=name;
   const now=new Date(),tk=key(now),nowH=now.getHours();
-  const days=[...Array(7)].map((_,i)=>addDays(week,i)),e=days[6];
+  const days=[...Array(21)].map((_,i)=>addDays(week,i-7)),e=days[13]; // prikazan je srednji tjedan, susjedni su za klizanje
   const lbl=week.getMonth()===e.getMonth()?`${week.getDate()}.–${e.getDate()}. ${MON[e.getMonth()]}`:`${week.getDate()}. ${MON[week.getMonth()]} – ${e.getDate()}. ${MON[e.getMonth()]}`;
   let h=`<div class="nav"><button data-a="prev" aria-label="Prošli tjedan">‹</button><div class="lbl">${lbl}</div><button class="today" data-a="now">Danas</button>${isAdmin()?'<button class="today" data-a="users">Korisnici</button>':''}<button data-a="next" aria-label="Sljedeći tjedan">›</button></div>`;
-  h+=`<div class="wrap"><table><thead><tr><th class="h"></th>${days.map((d,i)=>`<th class="${key(d)===tk?'now':''}">${DAYS[i]}<b>${d.getDate()}.</b></th>`).join('')}</tr></thead><tbody>`;
+  let tc='<table class="tc"><thead><tr><th class="h"></th></tr></thead><tbody>';
+  let dg=`<table class="dg"><thead><tr>${days.map(d=>`<th class="${key(d)===tk?'now':''}">${DAYS[(d.getDay()+6)%7]}<b>${d.getDate()}.</b></th>`).join('')}</tr></thead><tbody>`;
   const who=new Set();
   for(let hr=H0;hr<H1;hr++){
-    h+=`<tr><td class="h">${pad(hr)}:00</td>`;
+    tc+=`<tr><td class="h">${pad(hr)}:00</td></tr>`;
+    dg+='<tr>';
     for(const d of days){
       const k=key(d),id=k+'_'+pad(hr),s=slots[id],past=k<tk||(k===tk&&hr<nowH);
       if(s){who.add(s.n);const prev=slots[k+'_'+pad(hr-1)],cont=prev&&prev.g===s.g;
-        h+=`<td class="s${k===tk?' today':''}"><button class="busy${cont?' cont':''}${past?' past':''}" style="background:${color(s.n)}" data-a="slot" data-id="${id}" aria-label="${esc(DAYS[(d.getDay()+6)%7]+' '+hr+':00, zauzeto: '+s.n)}">${cont?'':esc(s.n)+(s.k?'<br><span style="font-weight:500">'+esc(s.k)+'</span>':'')}</button></td>`}
-      else h+=`<td class="s${k===tk?' today':''}"><button class="free${past?' past':''}" data-a="slot" data-id="${id}" aria-label="${esc(DAYS[(d.getDay()+6)%7]+' '+hr+':00, slobodno')}"></button></td>`;
+        dg+=`<td class="s${k===tk?' today':''}"><button class="busy${cont?' cont':''}${past?' past':''}" style="background:${color(s.n)}" data-a="slot" data-id="${id}" aria-label="${esc(DAYS[(d.getDay()+6)%7]+' '+hr+':00, zauzeto: '+s.n)}">${cont?'':esc(s.n)+(s.k?'<br><span style="font-weight:500">'+esc(s.k)+'</span>':'')}</button></td>`}
+      else dg+=`<td class="s${k===tk?' today':''}"><button class="free${past?' past':''}" data-a="slot" data-id="${id}" aria-label="${esc(DAYS[(d.getDay()+6)%7]+' '+hr+':00, slobodno')}"></button></td>`;
     }
-    h+='</tr>';
+    dg+='</tr>';
   }
-  h+='</tbody></table></div>';
+  h+=`<div class="wrap">${tc}</tbody></table><div class="dv">${dg}</tbody></table></div></div>`;
   h+=`<div class="leg">${[...who].map(n=>`<span><i style="background:${color(n)}"></i>${esc(n)}</span>`).join('')}<span>Prazno = slobodno. Klikni sat za zauzimanje.</span></div>`;
   app.innerHTML=importCard()+banner()+h;
 }
@@ -313,18 +320,21 @@ $('who').addEventListener('click',renderName);
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm')document.querySelector('[data-a=savename]').click();if(e.key==='Enter'&&(e.target.id==='pw'||e.target.id==='em'))document.querySelector('[data-a=in]').click()});
 setInterval(()=>{if(user&&name&&!dlg.open)render()},5*60*1000);
-// Klizanje prstom: kalendar prati prst lijevo/desno, a kad ga pustiš, dokliže na sljedeći ili prošli tjedan.
+// Klizanje prstom: dani prate prst, a kad pustiš, kalendar se pomakne za onoliko dana koliko si povukao.
 let tx=null,ty=0,dir=0,dx=0;
-const wrapEl=()=>document.querySelector('.wrap');
-app.addEventListener('touchstart',e=>{tx=null;if(e.touches.length!==1||dlg.open||editing||busy||!wrapEl())return;tx=e.touches[0].clientX;ty=e.touches[0].clientY;dir=0;dx=0},{passive:true});
+const tbl=()=>document.querySelector('.wrap table.dg');
+const colW=()=>{const c=document.querySelector('.wrap th:not(.h)');return c?c.offsetWidth:48};
+app.addEventListener('touchstart',e=>{tx=null;if(e.touches.length!==1||dlg.open||editing||busy||!tbl())return;tx=e.touches[0].clientX;ty=e.touches[0].clientY;dir=0;dx=0},{passive:true});
 app.addEventListener('touchmove',e=>{if(tx===null)return;const t=e.touches[0];dx=t.clientX-tx;const dy=t.clientY-ty;
   if(!dir){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;dir=Math.abs(dx)>Math.abs(dy)?1:2}
-  if(dir!==1)return;const w=wrapEl();if(w){w.style.transition='none';w.style.transform=`translateX(${dx}px)`;w.style.opacity=String(1-Math.min(Math.abs(dx)/600,.4))}
+  if(dir!==1)return;const T=tbl();if(T){T.classList.remove('anim');T.style.setProperty('--dx',dx+'px')}
 },{passive:true});
-app.addEventListener('touchend',()=>{if(tx===null||dir!==1){tx=null;return}tx=null;const w=wrapEl();if(!w)return;const W=w.offsetWidth;
-  if(Math.abs(dx)<70){w.style.transition='transform .2s ease-out,opacity .2s';w.style.transform='';w.style.opacity='';return}
-  const out=dx<0?-W:W;w.style.transition='transform .16s ease-in,opacity .16s';w.style.transform=`translateX(${out}px)`;w.style.opacity='.2';
-  setTimeout(()=>{week=addDays(week,dx<0?7:-7);listen();const n=wrapEl();if(!n)return;n.style.transition='none';n.style.transform=`translateX(${-out*.6}px)`;n.style.opacity='.2';n.offsetWidth;n.style.transition='transform .2s ease-out,opacity .2s';n.style.transform='';n.style.opacity=''},160);
+app.addEventListener('touchend',()=>{if(tx===null||dir!==1){tx=null;return}tx=null;const T=tbl();if(!T)return;
+  const n=Math.max(-7,Math.min(7,Math.round(-dx/colW())));
+  T.classList.add('anim');
+  if(!n){T.style.setProperty('--dx','0px');return}
+  T.style.setProperty('--dx',(-n*colW())+'px');
+  setTimeout(()=>{week=addDays(week,n);listen()},200);
 },{passive:true});
 </script>
 </body>
