@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Auron Grupni</title>
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="grupni-manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Auron Grupni">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111111;--card:#1b1b1b;--ink:#ececec;--mute:#9b9d9f;--line:#2e2e2e;--acc:#bcb362;--accInk:#111111;--field:#0c0c0c;--down:#ff8a70;--silver:linear-gradient(180deg,#e6e7e8,#a7a9ac)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Saira Semi Condensed",Barlow,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input{font:inherit;color:var(--ink)}
+header{background:#0a0a0a;padding:12px 12px 12px;border-bottom:1px solid var(--line)}
+header .in{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header img{height:38px;width:auto}
+header h1{margin:0;font-size:26px;line-height:1.1;flex:1;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+#other{font-size:14px;color:var(--mute);font-weight:600;text-decoration:none;padding:8px 4px;white-space:nowrap}
+#who{font-size:14px;color:var(--acc);font-weight:600;padding:8px 4px;min-height:40px}
+main{max-width:900px;margin:0 auto;padding:12px 8px 40px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:0 0 12px;border:1px solid var(--line)}
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;background:var(--acc);color:var(--accInk);font-weight:700;font-size:17px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.danger{background:transparent;color:var(--down);border:2px solid #5a2c22}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.field input{width:100%;min-height:48px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--field)}
+.muted{color:var(--mute)}
+.msg{min-height:22px;font-size:14px;color:var(--acc);margin-top:10px}
+.nav{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+.nav .lbl{flex:1;text-align:center;font-family:"Saira Semi Condensed",sans-serif;font-size:20px;font-weight:700}
+.nav button{min-width:48px;min-height:44px;border-radius:12px;border:2px solid var(--line);font-weight:700;font-size:20px}
+.nav .today{font-size:14px;padding:0 10px}
+.wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:330px}
+th,td{border-bottom:1px solid #242424;padding:0}
+th{font-weight:600;font-size:12px;color:var(--mute);padding:6px 0;text-align:center;line-height:1.15;position:sticky;top:0;background:#151515;z-index:1}
+th b{display:block;font-size:16px;color:var(--ink);font-family:"Saira Semi Condensed",sans-serif}
+th.now{color:var(--acc)}th.now b{color:var(--acc)}
+th.h,td.h{width:44px}
+td.h{font-size:12px;color:var(--mute);text-align:right;padding-right:6px;vertical-align:top;padding-top:3px}
+td.s{border-left:1px solid #242424}
+td.s button{display:block;width:100%;height:46px;padding:2px 3px;font-size:11px;line-height:1.15;font-weight:600;text-align:left;overflow:hidden;color:#111}
+td.s button.free:hover{background:#222}
+td.s button.past{opacity:.35}
+td.s button.free.past{opacity:1;background:#151515;cursor:default}
+td.s button.busy{border-radius:0}
+td.s button.cont{opacity:.85}
+td.s.today{background:#16150f}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:10px 4px 0}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(440px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{margin:0 0 2px;font-size:24px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;background:var(--field);border:2px solid var(--line);font-weight:600}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+.info{font-size:18px;margin:10px 0}
+</style>
+</head>
+<body>
+<header><div class="in"><img src="logo.png" alt="AURON"><h1>Grupni</h1><a id="other" href="teretana.html">Teretana ›</a><button id="who" hidden></button></div></header>
+<main id="app"><p class="muted">Učitavam…</p></main>
+<dialog id="dlg"></dialog>
+<script src="config.js"></script>
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script>
+// Kalendar zauzetosti prostora. Svaki zauzeti sat je jedan dokument p/{YYYY-MM-DD_HH}.
+// Pravila dopuštaju samo create i delete, pa dvoje ne može zauzeti isti sat.
+// Isti kod služi za oba prostora: teretana.html (termini u p/) i grupni.html (termini u pg/).
+const ROOM=location.pathname.includes('grupni')?{col:'pg',name:'grupni',cap:'Grupni'}:{col:'p',name:'teretana',cap:'Teretana'};
+const H0=6,H1=22; // prvi i zadnji sat (zadnji termin počinje u 21:00)
+const MAXD=92; // ostali mogu zauzeti najviše 3 mjeseca unaprijed
+const isOwner=()=>name.trim().toLowerCase().replace(/\.$/,'')==='ivan r'; // samo za prvo postavljanje administratora
+const isAdmin=()=>!!(user&&cfg&&cfg.admin===user.uid);
+const DAYS=['Pon','Uto','Sri','Čet','Pet','Sub','Ned'];
+const MON=['sij','velj','ožu','tra','svi','lip','srp','kol','ruj','lis','stu','pro'];
+const COLORS=['#bcb362','#a7a9ac','#8fd18a','#7fb7e6','#e6a46f','#c99be0','#e68fa8','#6fd6c8'];
+const $=id=>document.getElementById(id),app=$('app'),dlg=$('dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addDays(x,-((x.getDay()+6)%7))};
+const color=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
+let name='';try{name=localStorage.getItem('prostor-ime')||''}catch(e){}
+let week=monday(new Date()),slots={},unsub=null,user=null,fs=null,editing=false,expiring=[],checked=false,cfg=null,cfgUnsub=null,retried=0;
+const limitKey=()=>key(addDays(new Date(),MAXD));
+
+firebase.initializeApp(window.FB_CONFIG);fs=firebase.firestore();
+firebase.auth().onAuthStateChanged(u=>{user=u;cfg=null;checked=false;if(cfgUnsub){cfgUnsub();cfgUnsub=null}if(!u){if(unsub){unsub();unsub=null}return renderLogin()}if(!name)return renderName();start()});
+// Postavke: cfg/prostor = {admin: uid administratora, users: [emailovi koji smiju koristiti kalendar]}
+function start(){
+  if(cfgUnsub)return listen();
+  app.innerHTML='<p class="muted">Učitavam…</p>';
+  cfgUnsub=fs.doc('cfg/prostor').onSnapshot({includeMetadataChanges:true},d=>{
+    if(d.metadata.hasPendingWrites)return; // čekaj da Firebase potvrdi postavljanje
+    const first=!cfg;
+    if(!d.exists){
+      cfg=null;
+      if(isOwner()){fs.doc('cfg/prostor').set({admin:user.uid,users:[]}).catch(e=>noAccess('Postavljanje nije uspjelo ('+(e.code||'')+'). Provjeri jesu li u Firebaseu objavljena nova pravila.'));return}
+      return noAccess('Kalendar još nije postavljen. Javi Ivanu.');
+    }
+    cfg=d.data();
+    if(first)listen();else render();
+  },e=>noAccess(/permission/.test(e.code||'')?'Tvoj račun ('+(user.email||'')+') još nema pristup. Javi Ivanu da te doda.':'Greška: '+(e.code||e.message)));
+}
+function noAccess(t){if(unsub){unsub();unsub=null}$('who').hidden=true;app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Nema pristupa</h2><p class="muted">${esc(t)}</p><div class="btns"><button class="btn ghost" data-a="retry">Probaj ponovo</button><button class="btn ghost" data-a="out">Odjava</button></div></div>`}
+
+function renderLogin(){
+  $('who').hidden=true;
+  app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Prijavi se</h2><p class="muted" style="margin:0 0 6px">Koristi isti email i lozinku kao u aplikaciji Auron Trening. Ako nemaš račun, upiši email koji si dao Ivanu i smisli lozinku pa klikni „Napravi račun”.</p>
+  <label for="em">Email</label><div class="field"><input id="em" type="email" autocomplete="username" inputmode="email"></div>
+  <label for="pw">Lozinka (najmanje 6 znakova)</label><div class="field"><input id="pw" type="password" autocomplete="current-password"></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" data-a="in">Prijava</button><button class="btn ghost" data-a="up">Napravi račun</button></div><div class="msg" id="lm"></div></div>`;
+}
+function renderName(){
+  editing=true;
+  app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Kako da te zovemo?</h2><p class="muted" style="margin:0">Ime se prikazuje na terminima koje zauzmeš, da svi znaju tko je u kojem prostoru.</p>
+  <label for="nm">Tvoje ime</label><div class="field"><input id="nm" maxlength="30" value="${esc(name)}" autocomplete="given-name"></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" data-a="savename">Spremi</button>${name?'<button class="btn ghost" data-a="cancelname">Odustani</button>':''}<button class="btn ghost" data-a="out">Odjava</button></div></div>`;
+  setTimeout(()=>$('nm')&&$('nm').focus(),50);
+}
+function listen(){
+  if(unsub)unsub();
+  const a=key(week),b=key(addDays(week,6));
+  slots={};render();if(!checked){checked=true;checkExpiring()}
+  unsub=fs.collection(ROOM.col).where('d','>=',a).where('d','<=',b).onSnapshot(q=>{retried=0;slots={};q.forEach(d=>slots[d.id]=d.data());render()},e=>{if(retried<3){retried++;unsub=null;setTimeout(listen,1500);return}app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Nema pristupa</h2><p class="muted">Kalendar se nije učitao (${esc(e.code||e.message)}). Ako je ovo prvo pokretanje, u Firebaseu treba dodati pravila za kalendar.</p><button class="btn ghost" data-a="out">Odjava</button></div>`});
+}
+function render(){
+  if(!user||!name||editing)return;
+  const w=$('who');w.hidden=false;w.textContent=name;
+  const now=new Date(),tk=key(now),nowH=now.getHours();
+  const days=[...Array(7)].map((_,i)=>addDays(week,i)),e=days[6];
+  const lbl=week.getMonth()===e.getMonth()?`${week.getDate()}.–${e.getDate()}. ${MON[e.getMonth()]}`:`${week.getDate()}. ${MON[week.getMonth()]} – ${e.getDate()}. ${MON[e.getMonth()]}`;
+  let h=`<div class="nav"><button data-a="prev" aria-label="Prošli tjedan">‹</button><div class="lbl">${lbl}</div><button class="today" data-a="now">Danas</button>${isAdmin()?'<button class="today" data-a="users">Korisnici</button>':''}<button data-a="next" aria-label="Sljedeći tjedan">›</button></div>`;
+  h+=`<div class="wrap"><table><thead><tr><th class="h"></th>${days.map((d,i)=>`<th class="${key(d)===tk?'now':''}">${DAYS[i]}<b>${d.getDate()}.</b></th>`).join('')}</tr></thead><tbody>`;
+  const who=new Set();
+  for(let hr=H0;hr<H1;hr++){
+    h+=`<tr><td class="h">${pad(hr)}:00</td>`;
+    for(const d of days){
+      const k=key(d),id=k+'_'+pad(hr),s=slots[id],past=k<tk||(k===tk&&hr<nowH);
+      if(s){who.add(s.n);const prev=slots[k+'_'+pad(hr-1)],cont=prev&&prev.g===s.g;
+        h+=`<td class="s${k===tk?' today':''}"><button class="busy${cont?' cont':''}${past?' past':''}" style="background:${color(s.n)}" data-a="slot" data-id="${id}" aria-label="${esc(DAYS[(d.getDay()+6)%7]+' '+hr+':00, zauzeto: '+s.n)}">${cont?'':esc(s.n)+(s.k?'<br><span style="font-weight:500">'+esc(s.k)+'</span>':'')}</button></td>`}
+      else h+=`<td class="s${k===tk?' today':''}"><button class="free${past?' past':''}" data-a="slot" data-id="${id}" aria-label="${esc(DAYS[(d.getDay()+6)%7]+' '+hr+':00, slobodno')}"></button></td>`;
+    }
+    h+='</tr>';
+  }
+  h+='</tbody></table></div>';
+  h+=`<div class="leg">${[...who].map(n=>`<span><i style="background:${color(n)}"></i>${esc(n)}</span>`).join('')}<span>Prazno = slobodno. Klikni sat za zauzimanje.</span></div>`;
+  app.innerHTML=banner()+h;
+}
+
+// Dijalog
+let pick={dur:1,rep:1};
+function fmt(id){const[k,hr]=id.split('_'),d=new Date(k+'T12:00:00');return `${DAYS[(d.getDay()+6)%7]} ${d.getDate()}. ${MON[d.getMonth()]}, ${+hr}:00`}
+function openSlot(id){
+  const s=slots[id];
+  if(s){
+    const ids=Object.keys(slots).filter(x=>slots[x].g===s.g).sort(),last=+ids[ids.length-1].split('_')[1]+1;
+    dlg.innerHTML=`<h2>Zauzeto</h2><div class="info"><b style="color:${color(s.n)}">${esc(s.n)}</b><br>${fmt(ids[0])}–${last}:00${s.k?'<br><span class="muted">'+esc(s.k)+'</span>':''}</div>
+    <div class="btns">${isAdmin()||s.o===user.uid?`<button class="btn danger" data-a="del" data-g="${esc(s.g)}">Oslobodi termin</button>`:''}<button class="btn ghost" data-a="close">Zatvori</button></div><div class="msg" id="dm"></div>`;
+  }else if(!isAdmin()&&id.split('_')[0]>limitKey()){
+    dlg.innerHTML=`<h2>Predaleko unaprijed</h2><p class="muted">${ROOM.cap} se može zauzeti najviše 3 mjeseca unaprijed (do ${fmt(limitKey()+'_00').split(',')[0]}).</p><div class="btns"><button class="btn ghost" data-a="close">Zatvori</button></div>`;
+  }else{
+    pick={dur:1,rep:1,id};
+    dlg.innerHTML=`<h2>Zauzmi: ${ROOM.name}</h2><div class="muted" style="font-size:17px">${fmt(id)}</div>
+    <label for="kn">Klijent ili napomena (nije obavezno)</label><div class="field"><input id="kn" maxlength="40"></div>
+    <label>Trajanje</label><div class="chips">${[1,2,3].map(n=>`<button class="chip" data-a="dur" data-v="${n}" aria-pressed="${n===1}">${n} h</button>`).join('')}</div>
+    <label>Ponavljanje</label><div class="chips">${(isAdmin()?[[1,'Samo ovaj put'],[4,'4 tjedna'],[12,'3 mjeseca'],[26,'6 mjeseci'],[52,'Godinu dana']]:[[1,'Samo ovaj put'],[4,'4 tjedna'],[8,'8 tjedana'],[13,'3 mjeseca']]).map(([n,t])=>`<button class="chip" data-a="rep" data-v="${n}" aria-pressed="${n===1}">${t}</button>`).join('')}</div>
+    <div class="btns" style="margin-top:16px"><button class="btn" data-a="book">Označi zauzeto</button><button class="btn ghost" data-a="close">Odustani</button></div><div class="msg" id="dm"></div>`;
+  }
+  if(!dlg.open)dlg.showModal();
+}
+async function bookSeries(k,hr,dur,rep,note){
+  const fails=[],base=new Date(k+'T12:00:00'),lim=limitKey();let skipped=0;
+  for(let w=0;w<rep;w++){
+    const d=key(addDays(base,7*w));
+    if(!isAdmin()&&d>lim){skipped=rep-w;break}
+    const g=d+'_'+hr+'_'+Math.random().toString(36).slice(2,8),b=fs.batch(),refs=[];
+    for(let i=0;i<dur;i++)refs.push(fs.doc(ROOM.col+'/'+d+'_'+pad(+hr+i)));
+    try{
+      const got=await Promise.all(refs.map(r=>r.get({source:'server'}))),taken=got.find(x=>x.exists);
+      if(taken){const t=taken.data();fails.push(fmt(taken.id)+' (zauzeo '+t.n+')');continue}
+      refs.forEach((r,i)=>b.set(r,{d,h:+hr+i,n:name,k:note,g,o:user.uid,t:Date.now()}));
+      await b.commit();
+    }catch(e){console.error(e);fails.push(fmt(d+'_'+hr)+' ('+(e.code||e.message||'greška')+')')}
+  }
+  return{fails,skipped,ok:rep-skipped-fails.length};
+}
+async function book(){
+  const m=$('dm'),note=$('kn').value.trim().slice(0,40),[k,hr]=pick.id.split('_');
+  if(+hr+pick.dur>H1){m.textContent='Termin prelazi zatvaranje ('+H1+':00).';return}
+  m.textContent='Spremam…';
+  const r=await bookSeries(k,hr,pick.dur,pick.rep,note);checkExpiring();
+  if(!r.fails.length&&!r.skipped){dlg.close();return}
+  m.style.color='var(--down)';
+  m.innerHTML=(r.ok?'Spremljeno '+r.ok+'×. ':'Nije spremljeno. ')+(r.fails.length?'Nije prošlo: '+esc(r.fails.join('; '))+'. ':'')+(r.skipped?r.skipped+' termina je dalje od 3 mjeseca pa nisu upisani; produžit ćeš ih kad se pojavi podsjetnik.':'');
+}
+// Podsjetnik: tvoji ponavljajući termini kojima zadnji datum ističe u idućih 14 dana
+async function checkExpiring(){
+  if(!user)return;
+  try{
+    const q=await fs.collection(ROOM.col).where('o','==',user.uid).get(),occ={},today=key(new Date()),soon=key(addDays(new Date(),14));
+    q.forEach(x=>{const v=x.data();(occ[v.g]=occ[v.g]||{d:v.d,hs:[],k:v.k||''}).hs.push(v.h)});
+    const ser={};
+    for(const o of Object.values(occ)){const h=Math.min(...o.hs),dur=o.hs.length,dow=(new Date(o.d+'T12:00:00').getDay()+6)%7,sk=dow+'_'+h+'_'+dur+'_'+o.k;(ser[sk]=ser[sk]||{dow,h,dur,k:o.k,ds:[]}).ds.push(o.d)}
+    let hid={};try{hid=JSON.parse(localStorage.getItem('prostor-skriveno-'+ROOM.col)||'{}')}catch(e){}
+    expiring=Object.entries(ser).map(([sk,v])=>{v.ds.sort();v.last=v.ds[v.ds.length-1];v.sk=sk;return v}).filter(v=>v.ds.length>=2&&v.last>=today&&v.last<=soon&&hid[v.sk]!==v.last);
+  }catch(e){console.error(e);expiring=[]}
+  render();
+}
+function banner(){
+  if(!expiring.length)return'';
+  return expiring.map((v,i)=>{const d=new Date(v.last+'T12:00:00');return `<div class="card" style="border-color:var(--acc)"><b style="color:var(--acc)">⏰ Termin ističe</b><div style="margin:4px 0 10px">${DAYS[v.dow]} ${v.h}:00–${v.h+v.dur}:00${v.k?' ('+esc(v.k)+')':''}: zadnji upisani je ${d.getDate()}. ${MON[d.getMonth()]}.</div><div class="btns"><button class="btn" data-a="ext" data-i="${i}">Produži ${isAdmin()?'3 mjeseca':'do 3 mjeseca'}</button><button class="btn ghost" data-a="hide" data-i="${i}">Ne treba</button></div><div class="msg" id="em${i}"></div></div>`}).join('');
+}
+async function extend(i){
+  const v=expiring[i],m=$('em'+i);if(!v)return;m.textContent='Produžujem…';
+  const start=key(addDays(new Date(v.last+'T12:00:00'),7));
+  const r=await bookSeries(start,pad(v.h),v.dur,13,v.k);
+  m.textContent='Dodano '+r.ok+' termina.'+(r.fails.length?' Nije prošlo: '+r.fails.join('; ')+'.':'');
+  setTimeout(checkExpiring,1500);
+}
+function openUsers(){
+  const us=(cfg.users||[]).slice().sort();
+  dlg.innerHTML=`<h2>Korisnici</h2><p class="muted" style="margin:4px 0 10px">Samo ovi emailovi vide i zauzimaju teretanu i grupni. Nakon što dodaš email, osoba otvori stranicu, upiše taj email i lozinku po želji i klikne „Napravi račun”.</p>
+  ${us.length?us.map(e=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0"><span style="flex:1;overflow-wrap:anywhere">${esc(e)}</span><button class="btn ghost" style="min-height:40px;padding:4px 12px" data-a="urem" data-e="${esc(e)}">Makni</button></div>`).join(''):'<p class="muted">Još nema dodanih korisnika.</p>'}
+  <label for="ue">Novi korisnik (email)</label><div class="field"><input id="ue" type="email" inputmode="email" autocomplete="off"></div>
+  <div class="btns" style="margin-top:12px"><button class="btn" data-a="uadd">Dodaj</button><button class="btn ghost" data-a="close">Zatvori</button></div><div class="msg" id="dm"></div>`;
+  if(!dlg.open)dlg.showModal();
+}
+async function addUser(){
+  const e=$('ue').value.trim().toLowerCase(),m=$('dm');
+  if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='Upiši ispravan email.';return}
+  try{await fs.doc('cfg/prostor').update({users:firebase.firestore.FieldValue.arrayUnion(e)});openUsers()}catch(x){m.textContent='Nije uspjelo ('+(x.code||'')+').'}
+}
+async function remUser(e){
+  try{await fs.doc('cfg/prostor').update({users:firebase.firestore.FieldValue.arrayRemove(e)});openUsers()}catch(x){$('dm').textContent='Nije uspjelo ('+(x.code||'')+').'}
+}
+async function del(g){
+  const m=$('dm'),ids=Object.keys(slots).filter(x=>slots[x].g===g);
+  m.textContent='Brišem…';
+  try{const b=fs.batch();ids.forEach(id=>b.delete(fs.doc(ROOM.col+'/'+id)));await b.commit();dlg.close()}catch(e){m.style.color='var(--down)';m.textContent='Nije uspjelo ('+(e.code||'')+').'}
+}
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
+  if(a==='in'||a==='up'){const em=$('em').value.trim(),pw=$('pw').value,m=$('lm');if(!em||pw.length<6){m.textContent='Upiši email i lozinku od najmanje 6 znakova.';return}m.textContent='Prijavljujem…';const au=firebase.auth();(a==='in'?au.signInWithEmailAndPassword(em,pw):au.createUserWithEmailAndPassword(em,pw)).catch(e=>{const c=e.code||'';m.textContent=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Pogrešan email ili lozinka.':/email-already-in-use/.test(c)?'Taj email već ima račun, klikni „Prijava”.':/network/.test(c)?'Nema interneta.':'Prijava nije uspjela: '+c});return}
+  if(a==='out'){firebase.auth().signOut();return}
+  if(a==='savename'){const v=$('nm').value.trim();if(!v)return;name=v;editing=false;try{localStorage.setItem('prostor-ime',v)}catch(e){}start();return}
+  if(a==='retry'){if(cfgUnsub){cfgUnsub();cfgUnsub=null}cfg=null;start();return}
+  if(a==='users')return openUsers();
+  if(a==='uadd')return addUser();
+  if(a==='urem')return remUser(t.dataset.e);
+  if(a==='cancelname'){editing=false;render();return}
+  if(a==='prev'||a==='next'||a==='now'){week=a==='now'?monday(new Date()):addDays(week,a==='prev'?-7:7);listen();return}
+  if(a==='slot')return openSlot(t.dataset.id);
+  if(a==='close')return dlg.close();
+  if(a==='dur'||a==='rep'){pick[a]=+t.dataset.v;t.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===t));return}
+  if(a==='book')return book();
+  if(a==='ext')return extend(+t.dataset.i);
+  if(a==='hide'){const v=expiring[+t.dataset.i];let hid={};try{hid=JSON.parse(localStorage.getItem('prostor-skriveno-'+ROOM.col)||'{}')}catch(e){}hid[v.sk]=v.last;try{localStorage.setItem('prostor-skriveno-'+ROOM.col,JSON.stringify(hid))}catch(e){}expiring.splice(+t.dataset.i,1);render();return}
+  if(a==='del')return del(t.dataset.g);
+});
+$('who').addEventListener('click',renderName);
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm')document.querySelector('[data-a=savename]').click();if(e.key==='Enter'&&(e.target.id==='pw'||e.target.id==='em'))document.querySelector('[data-a=in]').click()});
+setInterval(()=>{if(user&&name&&!dlg.open)render()},5*60*1000);
+</script>
+</body>
+</html>

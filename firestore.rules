@@ -36,10 +36,11 @@ service cloud.firestore {
     }
     // Svaki zauzeti sat je jedan dokument. Samo create i delete, pa nitko ne može
     // prepisati tuđi termin. Ostali smiju najviše 93 dana unaprijed, administrator bez granice.
-    match /p/{id} {
-      allow read: if member();
-      allow delete: if isAdm() || (member() && resource.data.o == request.auth.uid);
-      allow create: if member()
+    // p = teretana, pg = grupni
+    match /{room}/{id} {
+      allow read: if room in ['p', 'pg'] && member();
+      allow delete: if room in ['p', 'pg'] && (isAdm() || (member() && resource.data.o == request.auth.uid));
+      allow create: if room in ['p', 'pg'] && member()
         && request.resource.data.o == request.auth.uid
         && request.resource.data.n is string && request.resource.data.n.size() <= 30
         && request.resource.data.k is string && request.resource.data.k.size() <= 40
