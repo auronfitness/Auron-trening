@@ -53,6 +53,9 @@ main{max-width:760px;margin:0 auto;padding:16px 12px 190px}
 .who{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 2px}
 .att{display:flex;gap:8px;flex-wrap:wrap}.att .chip{flex:1 1 140px}
 .nbox{min-height:56px;margin-top:6px;padding:8px 10px;font-size:16px;line-height:1.4;background:transparent;border:1px dashed var(--line)}
+.chip.mine{border-color:var(--acc);background:rgba(184,178,108,.16);color:#e6dfa0}
+.chip.mine[aria-pressed=true]{background:var(--acc);color:var(--accInk)}
+.chlab{margin:0 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .chip.no{border-color:var(--down);color:var(--down)}
 .stn{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.stn b{font-family:'Saira Semi Condensed';color:var(--acc);min-width:20px}.stn span{flex:1}
 .last{color:var(--mute);font-size:14px;margin:4px 0 0}
@@ -210,6 +213,8 @@ const VLADO=vmPl(rot(VM_A),rot(VM_B),rot(['Hex bar čučanj'].concat(VM_C.slice(
 const PRESETS=[{id:'mia',name:'Mia',plans:DEF},{id:'jura',name:'Jura',plans:JURA,nap:'Koljeno: samo bezbolni opseg (bol max 3/10). Bez hip hingea.'},{id:'test3',name:'Test 3',plans:DEF},{id:'ivana',name:'Ivana Ron.',plans:IVANA,nap:IVANA_NAP}];
 // Jednokratne dopune planova (primijene se kad trener otvori aplikaciju)
 const PATCHES=[{id:'mia-kg-1',c:'mia',kg:MIA2_KG},{id:'ivana-zag-1',c:'ivana',nap:IVANA_NAP,zag:IVANA_ZAG},{id:'mia-v2',c:'mia',name:'Mia Šundov',set:MIA2,nap:MIA2_NAP,mk:1},{id:'ivana-v9',c:'ivana',name:'Ivana Ron.',set:IVANA,nap:IVANA_NAP},{id:'mate-v1',c:'mate',name:'Mate Perković',set:MATE,nap:MATE_NAP,zag:MATE_ZAG,mk:1},{id:'mate-v2',c:'mate',name:'Mate Perković',set:MATE},{id:'mario-v1',c:'mario',nm:/^mario/i,name:'Mario',set:MARIO,nap:'',zag:'',mk:1},{id:'vlado-v1',c:'vlado',nm:/^vlad/i,name:'Vlado',set:VLADO,nap:'',zag:'',mk:1},{id:'vm-nap-0',c:'mario',nm:/^mario/i,nap:'',zag:''},{id:'vm-nap-1',c:'vlado',nm:/^vlad/i,nap:'',zag:''},{id:'mario-goblet-1',c:'mario',nm:/^mario/i,sw:MARIO_SW},{id:'mario-list-1',c:'mario',nm:/^mario/i,ins:{B:[['Listovi sprava',99]]}},{id:'vlado-list-1',c:'vlado',nm:/^vlad/i,ins:{B:[['Listovi sprava',-1]]}},{id:'mario-list-2',c:'mario',nm:/^mario/i,mv:{B:['Listovi sprava',3]}},{id:'vlado-list-2',c:'vlado',nm:/^vlad/i,mv:{B:['Listovi sprava',2]}},{id:'par-vm-ime-1',ren:{id:'vm',name:'Vlado i Mario'}},{id:'par-vm-1',pair:{id:'vm',name:'Vlado i Mario',m:[['mario',/^mario/i],['vlado',/^vlad/i]]}},{id:'anja-v1',c:'anja',nm:/^anja/i,name:'Anja Buller',set:ANJA,nap:ANJA_NAP,zag:ANJA_ZAG,mk:1},{id:'anja-v2',c:'anja',nm:/^anja/i,set:ANJA},{id:'anja-v3',c:'anja',nm:/^anja/i,nap:ANJA_NAP},{id:'anja-v4',c:'anja',nm:/^anja/i,set:ANJA,kg:{A:{'Veslanje u pretklonu EZ':[10,10,10,10],'Hiperekstenzija 45°':[10,10,10,10]}}},{id:'anja-v5',c:'anja',nm:/^anja/i,sw:{'Prsni fly sprava (jastučići)':'Prsni fly','Abdukcija ramena sprava':'Abdukcija ramena'}},{id:'anja-v6',c:'anja',nm:/^anja/i,ins:{C:[['Hex bar deadlift',0]]}},{id:'ivan-v1',c:'ivan',name:'Ivan Ronkulin',set:IVAN,nap:'',zag:'',mk:1},{id:'ivan-v2',c:'ivan',set:IVAN},{id:'ivan-smith-1',c:'ivan',sw:{'Stražnji čučanj':'Smith čučanj'}},{id:'anja-v7',c:'anja',nm:/^anja/i,ins:{A:[['RDL',0]]},kg:{A:{'RDL':[12.5,15,15,15],'Veslanje u pretklonu EZ':[10,10,10,10],'Hiperekstenzija 45°':[10,10,10,10]}}},{id:'ivan-v3',c:'ivan',set:IVAN},{id:'roko-v1',c:'roko',nm:/^roko/i,name:'Roko Miki',set:ROKO,nap:'',zag:'',mk:1},{id:'luka-v1',c:'luka',nm:/^luka/i,name:'Luka Banov',set:LUKA,nap:'',zag:'',mk:1},{id:'roko-v2',c:'roko',nm:/^roko/i,set:ROKO},{id:'roko-v3',c:'roko',nm:/^roko/i,set:ROKO},{id:'roko-v4',c:'roko',nm:/^roko/i,set:ROKO},{id:'marta-core-1',c:'marta',add:{A:['Hanging leg raise','Ab wheel rollout'],B:['Plank i bočni plankovi (s)','Deadbug'],C:['Pallof press','Bird dog']}}];
+// Ivanovi klijenti: prikazani prvi i istaknuti bojom
+const MINE=/^(mate|vlad|mario|roko|anja)/i,isMine=k=>MINE.test(k.name||'');
 const RULE='4 × 6–12, do otkaza ili blizu. 12 ponavljanja u sve 4 serije → veća kilaža. Ispod 6 → manja.';
 const KG=2.5;
 const app=document.getElementById('app'),barwrap=document.getElementById('barwrap');
@@ -327,7 +332,8 @@ function render(){
 }
 function chips(){
  const c=client();if(solo)return '';
- return `<div class="chips">${clients().map(k=>`<button class="chip" data-a="cl" data-id="${esc(k.id)}" aria-pressed="${k.id===c.id}">${esc(k.name)}</button>`).join('')}${((cfg&&cfg.pairs)||[]).map(P=>`<button class="chip" data-a="pair" data-p="${esc(P.id)}" style="border-color:var(--acc);color:var(--acc)">👥 ${esc(P.name)}</button>`).join('')}<button class="chip" data-a="newcl">+ Klijent</button><button class="chip" data-a="rencl">Preimenuj</button><button class="chip" data-a="delcl">Obriši</button></div>`;
+ const ch=k=>`<button class="chip${isMine(k)?' mine':''}" data-a="cl" data-id="${esc(k.id)}" aria-pressed="${k.id===c.id}">${esc(k.name)}</button>`,all=clients(),my=all.filter(isMine),ot=all.filter(k=>!isMine(k)),prs=((cfg&&cfg.pairs)||[]).map(P=>`<button class="chip" data-a="pair" data-p="${esc(P.id)}" style="border-color:var(--acc);color:var(--acc)">👥 ${esc(P.name)}</button>`).join('');
+ return (my.length?`<p class="chlab">Moji klijenti</p><div class="chips">${my.map(ch).join('')}${prs}</div><p class="chlab">Ostali</p>`:'')+`<div class="chips">${ot.map(ch).join('')}${my.length?'':prs}<button class="chip" data-a="newcl">+ Klijent</button><button class="chip" data-a="rencl">Preimenuj</button><button class="chip" data-a="delcl">Obriši</button></div>`;
 }
 function renderLogin(){
  head('Auron Trening','Prijava trenera');barwrap.innerHTML='';
