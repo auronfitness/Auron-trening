@@ -121,7 +121,7 @@ function renderLogin(){
   app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Prijavi se</h2><p class="muted" style="margin:0 0 6px">Ako nemaš račun, upiši email koji si dao treneru, smisli lozinku i klikni „Napravi račun”.</p>
   <label for="em">Email</label><div class="field"><input id="em" type="email" autocomplete="username" inputmode="email"></div>
   <label for="pw">Lozinka (najmanje 6 znakova)</label><div class="field"><input id="pw" type="password" autocomplete="current-password"></div>
-  <div class="btns" style="margin-top:14px"><button class="btn" data-a="in">Prijava</button><button class="btn ghost" data-a="up">Napravi račun</button></div><div class="msg" id="lm"></div></div>`;
+  <div class="btns" style="margin-top:14px"><button class="btn" data-a="in">Prijava</button><button class="btn ghost" data-a="up">Napravi račun</button></div><div class="msg" id="lm"></div><button data-a="reset" style="margin-top:8px;color:var(--acc);font-weight:600;padding:10px 0;min-height:44px">Zaboravljena lozinka?</button></div>`;
 }
 // Prvo postavljanje: smije ga napraviti samo administrator Teretane (cfg/prostor.admin), tj. Ivanov račun.
 function renderSetup(){
@@ -257,6 +257,8 @@ function delG(id){
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-a]');if(!t||t.disabled)return;const a=t.dataset.a,d=t.dataset;
   if(a==='in'||a==='up'){const em=$('em').value.trim(),pw=$('pw').value,m=$('lm');if(!em||pw.length<6){m.textContent='Upiši email i lozinku od najmanje 6 znakova.';return}m.textContent='Prijavljujem…';const au=firebase.auth();(a==='in'?au.signInWithEmailAndPassword(em,pw):au.createUserWithEmailAndPassword(em,pw)).catch(e=>{const c=e.code||'';m.textContent=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Pogrešan email ili lozinka.':/email-already-in-use/.test(c)?'Taj email već ima račun, klikni „Prijava”.':/network/.test(c)?'Nema interneta.':'Prijava nije uspjela: '+c});return}
+  if(a==='reset'){const em=$('em').value.trim(),m=$('lm');if(!/^\S+@\S+\.\S+$/.test(em)){m.textContent='Upiši svoj email gore pa klikni „Zaboravljena lozinka?”.';return}m.textContent='Šaljem…';
+    firebase.auth().sendPasswordResetEmail(em).then(()=>{m.textContent='Ako za '+em+' postoji račun, stigao je mail s linkom za novu lozinku (provjeri i spam). Postavi novu lozinku i prijavi se ovdje.'},e=>{const c=e.code||'';m.textContent=/invalid-email/.test(c)?'Email nije ispravan.':/too-many/.test(c)?'Previše pokušaja, probaj malo kasnije.':'Nije uspjelo ('+c+').'});return}
   if(a==='out'){if(dlg.open)dlg.close();firebase.auth().signOut();return}
   if(a==='retry'){if(cfgUnsub){cfgUnsub();cfgUnsub=null}if(seatUnsub){seatUnsub();seatUnsub=null}start();return}
   if(a==='setup')return setup();
