@@ -319,8 +319,12 @@ function head(t,sub,back){
  if(back){const b=document.createElement('button');b.className='back';b.dataset.a=typeof back==='string'?'pair':'home';if(typeof back==='string')b.dataset.p=back;b.textContent='← Natrag';row.prepend(b)}
  document.getElementById('sub').innerHTML=sub;
 }
+// Za vrijeme treninga ekran ostaje upaljen, da se mobitel sam ne zaključa i odmor normalno zvoni
+const WL={l:null,want:false};
+async function wlSet(on){WL.want=on;try{if(on&&!WL.l&&navigator.wakeLock&&document.visibilityState==='visible'){WL.l=await navigator.wakeLock.request('screen');WL.l.addEventListener('release',()=>{WL.l=null})}else if(!on&&WL.l){const l=WL.l;WL.l=null;await l.release()}}catch(e){WL.l=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&WL.want)wlSet(true)});
 function render(){
- armed=null;
+ armed=null;wlSet(view.v==='work'||view.v==='pwork'||!!RT.end);
  if(mode==='client'&&!cfg&&view.v!=='bad'){head('Auron Trening','');barwrap.innerHTML='';app.innerHTML='<p class="empty">Učitavanje…</p>';return}
  if(view.v==='work')return renderWork();
  if(view.v==='pwork')return renderPwork();
