@@ -15,7 +15,7 @@
 <style>
 :root{color-scheme:dark;--bg:#111111;--card:#1b1b1b;--ink:#ececec;--mute:#9b9d9f;--line:#2e2e2e;--acc:#bcb362;--accInk:#111111;--field:#0c0c0c;--down:#ff8a70;--silver:linear-gradient(180deg,#e6e7e8,#a7a9ac)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 h1,h2,.num{font-family:"Saira Semi Condensed",Barlow,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -39,7 +39,7 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .nav .lbl{flex:1;text-align:center;font-family:"Saira Semi Condensed",sans-serif;font-size:20px;font-weight:700}
 .nav button{min-width:48px;min-height:44px;border-radius:12px;border:2px solid var(--line);font-weight:700;font-size:20px}
 .nav .today{font-size:14px;padding:0 10px}
-.wrap{border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.wrap{touch-action:pan-y;will-change:transform;border-radius:14px;border:1px solid var(--line);background:var(--card)}
 table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:330px}
 th,td{border-bottom:1px solid #242424;padding:0}
 th{font-weight:600;font-size:12px;color:var(--mute);padding:6px 0;text-align:center;line-height:1.15;position:sticky;top:58px;background:#151515;z-index:2}
@@ -313,13 +313,18 @@ $('who').addEventListener('click',renderName);
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm')document.querySelector('[data-a=savename]').click();if(e.key==='Enter'&&(e.target.id==='pw'||e.target.id==='em'))document.querySelector('[data-a=in]').click()});
 setInterval(()=>{if(user&&name&&!dlg.open)render()},5*60*1000);
-// Klizanje prstom lijevo/desno mijenja tjedan (okomito pomicanje ostaje normalno).
-let tx=null,ty=0;
-app.addEventListener('touchstart',e=>{if(e.touches.length!==1||!document.querySelector('.nav')){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
-app.addEventListener('touchend',e=>{if(tx===null||dlg.open||editing||busy)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;
-  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
-  week=addDays(week,dx<0?7:-7);listen();
-  const w=document.querySelector('.wrap');if(w&&w.animate)w.animate([{transform:`translateX(${dx<0?40:-40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});
+// Klizanje prstom: kalendar prati prst lijevo/desno, a kad ga pustiš, dokliže na sljedeći ili prošli tjedan.
+let tx=null,ty=0,dir=0,dx=0;
+const wrapEl=()=>document.querySelector('.wrap');
+app.addEventListener('touchstart',e=>{tx=null;if(e.touches.length!==1||dlg.open||editing||busy||!wrapEl())return;tx=e.touches[0].clientX;ty=e.touches[0].clientY;dir=0;dx=0},{passive:true});
+app.addEventListener('touchmove',e=>{if(tx===null)return;const t=e.touches[0];dx=t.clientX-tx;const dy=t.clientY-ty;
+  if(!dir){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;dir=Math.abs(dx)>Math.abs(dy)?1:2}
+  if(dir!==1)return;const w=wrapEl();if(w){w.style.transition='none';w.style.transform=`translateX(${dx}px)`;w.style.opacity=String(1-Math.min(Math.abs(dx)/600,.4))}
+},{passive:true});
+app.addEventListener('touchend',()=>{if(tx===null||dir!==1){tx=null;return}tx=null;const w=wrapEl();if(!w)return;const W=w.offsetWidth;
+  if(Math.abs(dx)<70){w.style.transition='transform .2s ease-out,opacity .2s';w.style.transform='';w.style.opacity='';return}
+  const out=dx<0?-W:W;w.style.transition='transform .16s ease-in,opacity .16s';w.style.transform=`translateX(${out}px)`;w.style.opacity='.2';
+  setTimeout(()=>{week=addDays(week,dx<0?7:-7);listen();const n=wrapEl();if(!n)return;n.style.transition='none';n.style.transform=`translateX(${-out*.6}px)`;n.style.opacity='.2';n.offsetWidth;n.style.transition='transform .2s ease-out,opacity .2s';n.style.transform='';n.style.opacity=''},160);
 },{passive:true});
 </script>
 </body>
