@@ -174,7 +174,7 @@ function openSlot(id){
     pick={dur:1,rep:1,id};
     dlg.innerHTML=`<h2>Zauzmi teretanu</h2><div class="muted" style="font-size:17px">${fmt(id)}</div>
     <label for="kn">Klijent ili napomena (nije obavezno)</label><div class="field"><input id="kn" maxlength="40"></div>
-    <label>Trajanje</label><div class="chips">${[1,2,3].map(n=>`<button class="chip" data-a="dur" data-v="${n}" aria-pressed="${n===1}">${n} h</button>`).join('')}</div>
+    ${isAdmin()?`<label>Trajanje</label><div class="chips">${[1,2,3,4,5].map(n=>`<button class="chip" data-a="dur" data-v="${n}" aria-pressed="${n===1}">${n} h</button>`).join('')}</div>`:'<p class="muted" style="margin:10px 0 0">Trajanje: 1 sat</p>'}
     <label>Ponavljanje</label><div class="chips">${(isAdmin()?[[1,'Samo ovaj put'],[4,'4 tjedna'],[12,'3 mjeseca'],[26,'6 mjeseci'],[52,'Godinu dana']]:[[1,'Samo ovaj put'],[4,'4 tjedna'],[8,'8 tjedana'],[13,'3 mjeseca']]).map(([n,t])=>`<button class="chip" data-a="rep" data-v="${n}" aria-pressed="${n===1}">${t}</button>`).join('')}</div>
     <div class="btns" style="margin-top:16px"><button class="btn" data-a="book">Označi zauzeto</button><button class="btn ghost" data-a="close">Odustani</button></div><div class="msg" id="dm"></div>`;
   }
@@ -203,7 +203,7 @@ async function book(){
   const m=$('dm'),note=$('kn').value.trim().slice(0,40),[k,hr]=pick.id.split('_');
   if(+hr+pick.dur>H1){m.textContent='Termin prelazi zatvaranje ('+H1+':00).';return}
   m.textContent='Spremam…';
-  const r=await bookSeries(k,hr,pick.dur,pick.rep,note);checkExpiring();
+  const r=await bookSeries(k,hr,isAdmin()?pick.dur:1,pick.rep,note);checkExpiring();
   if(!r.fails.length&&!r.skipped){dlg.close();return}
   m.style.color='var(--down)';
   m.innerHTML=(r.ok?'Spremljeno '+r.ok+'×. ':'Nije spremljeno. ')+(r.fails.length?'Nije prošlo (već zauzeto): '+esc(r.fails.slice(0,5).join('; '))+(r.fails.length>5?' i još '+(r.fails.length-5):'')+'. ':'')+(r.skipped?r.skipped+' termina je dalje od 3 mjeseca pa nisu upisani; produžit ćeš ih kad se pojavi podsjetnik.':'');
