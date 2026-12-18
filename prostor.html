@@ -92,7 +92,7 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addDays(x,-((x.getDay()+6)%7))};
 const color=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
 let name='';try{name=localStorage.getItem('prostor-ime')||''}catch(e){}
-let week=monday(new Date()),slots={},unsub=null,user=null,fs=null,editing=false,expiring=[],checked=false,cfg=null,cfgUnsub=null;
+let week=monday(new Date()),slots={},unsub=null,user=null,fs=null,editing=false,expiring=[],checked=false,cfg=null,cfgUnsub=null,retried=0;
 const limitKey=()=>key(addDays(new Date(),MAXD));
 
 firebase.initializeApp(window.FB_CONFIG);fs=firebase.firestore();
@@ -101,7 +101,8 @@ firebase.auth().onAuthStateChanged(u=>{user=u;cfg=null;checked=false;if(cfgUnsub
 function start(){
   if(cfgUnsub)return listen();
   app.innerHTML='<p class="muted">Učitavam…</p>';
-  cfgUnsub=fs.doc('cfg/prostor').onSnapshot(d=>{
+  cfgUnsub=fs.doc('cfg/prostor').onSnapshot({includeMetadataChanges:true},d=>{
+    if(d.metadata.hasPendingWrites)return; // čekaj da Firebase potvrdi postavljanje
     const first=!cfg;
     if(!d.exists){
       cfg=null;
@@ -132,7 +133,7 @@ function listen(){
   if(unsub)unsub();
   const a=key(week),b=key(addDays(week,6));
   slots={};render();if(!checked){checked=true;checkExpiring()}
-  unsub=fs.collection('p').where('d','>=',a).where('d','<=',b).onSnapshot(q=>{slots={};q.forEach(d=>slots[d.id]=d.data());render()},e=>{app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Nema pristupa</h2><p class="muted">Kalendar se nije učitao (${esc(e.code||e.message)}). Ako je ovo prvo pokretanje, u Firebaseu treba dodati pravila za kalendar.</p><button class="btn ghost" data-a="out">Odjava</button></div>`});
+  unsub=fs.collection('p').where('d','>=',a).where('d','<=',b).onSnapshot(q=>{retried=0;slots={};q.forEach(d=>slots[d.id]=d.data());render()},e=>{if(retried<3){retried++;unsub=null;setTimeout(listen,1500);return}app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Nema pristupa</h2><p class="muted">Kalendar se nije učitao (${esc(e.code||e.message)}). Ako je ovo prvo pokretanje, u Firebaseu treba dodati pravila za kalendar.</p><button class="btn ghost" data-a="out">Odjava</button></div>`});
 }
 function render(){
   if(!user||!name||editing)return;
