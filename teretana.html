@@ -181,20 +181,23 @@ function openSlot(id){
   if(!dlg.open)dlg.showModal();
 }
 async function bookSeries(k,hr,dur,rep,note){
-  const fails=[],base=new Date(k+'T12:00:00'),lim=limitKey();let skipped=0;
+  const fails=[],base=new Date(k+'T12:00:00'),lim=limitKey();let skipped=0,ok=0;
   for(let w=0;w<rep;w++){
     const d=key(addDays(base,7*w));
     if(!isAdmin()&&d>lim){skipped=rep-w;break}
     const g=d+'_'+hr+'_'+Math.random().toString(36).slice(2,8),b=fs.batch(),refs=[];
     for(let i=0;i<dur;i++)refs.push(fs.doc('p/'+d+'_'+pad(+hr+i)));
     try{
-      const got=await Promise.all(refs.map(r=>r.get({source:'server'}))),taken=got.find(x=>x.exists);
-      if(taken){const t=taken.data();fails.push(fmt(taken.id)+' (zauzeo '+t.n+')');continue}
-      refs.forEach((r,i)=>b.set(r,{d,h:+hr+i,n:name,k:note,g,o:user.uid,t:Date.now()}));
-      await b.commit();
+      const got=await Promise.all(refs.map(r=>r.get({source:'server'})));
+      // Sate koje si već sam zauzeo preskoči, tuđe prijavi, a slobodne spremi.
+      const other=got.filter(x=>x.exists&&x.data().o!==user.uid),free=refs.filter((r,i)=>!got[i].exists);
+      other.forEach(x=>fails.push(fmt(x.id)+' (zauzeo '+x.data().n+')'));
+      if(other.length&&other.length===refs.length)continue;
+      if(free.length){free.forEach(r=>{const h=+r.id.split('_')[1];b.set(r,{d,h,n:name,k:note,g,o:user.uid,t:Date.now()})});await b.commit()}
+      ok++;
     }catch(e){console.error(e);fails.push(fmt(d+'_'+hr)+' ('+(e.code||e.message||'greška')+')')}
   }
-  return{fails,skipped,ok:rep-skipped-fails.length};
+  return{fails,skipped,ok};
 }
 async function book(){
   const m=$('dm'),note=$('kn').value.trim().slice(0,40),[k,hr]=pick.id.split('_');
@@ -203,7 +206,7 @@ async function book(){
   const r=await bookSeries(k,hr,pick.dur,pick.rep,note);checkExpiring();
   if(!r.fails.length&&!r.skipped){dlg.close();return}
   m.style.color='var(--down)';
-  m.innerHTML=(r.ok?'Spremljeno '+r.ok+'×. ':'Nije spremljeno. ')+(r.fails.length?'Nije prošlo: '+esc(r.fails.join('; '))+'. ':'')+(r.skipped?r.skipped+' termina je dalje od 3 mjeseca pa nisu upisani; produžit ćeš ih kad se pojavi podsjetnik.':'');
+  m.innerHTML=(r.ok?'Spremljeno '+r.ok+'×. ':'Nije spremljeno. ')+(r.fails.length?'Nije prošlo (već zauzeto): '+esc(r.fails.slice(0,5).join('; '))+(r.fails.length>5?' i još '+(r.fails.length-5):'')+'. ':'')+(r.skipped?r.skipped+' termina je dalje od 3 mjeseca pa nisu upisani; produžit ćeš ih kad se pojavi podsjetnik.':'');
 }
 // Podsjetnik: tvoji ponavljajući termini kojima zadnji datum ističe u idućih 14 dana
 async function checkExpiring(){
