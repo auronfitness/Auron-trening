@@ -78,6 +78,8 @@ dialog h2{margin:0 0 2px;font-size:24px}
 // Kalendar zauzetosti prostora. Svaki zauzeti sat je jedan dokument p/{YYYY-MM-DD_HH}.
 // Pravila dopuštaju samo create i delete, pa dvoje ne može zauzeti isti sat.
 const H0=6,H1=22; // prvi i zadnji sat (zadnji termin počinje u 21:00)
+const MAXD=92; // ostali mogu zauzeti najviše 3 mjeseca unaprijed
+const isAdmin=()=>name.trim().toLowerCase().replace(/\.$/,'')==='ivan r';
 const DAYS=['Pon','Uto','Sri','Čet','Pet','Sub','Ned'];
 const MON=['sij','velj','ožu','tra','svi','lip','srp','kol','ruj','lis','stu','pro'];
 const COLORS=['#bcb362','#a7a9ac','#8fd18a','#7fb7e6','#e6a46f','#c99be0','#e68fa8','#6fd6c8'];
@@ -89,7 +91,8 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addDays(x,-((x.getDay()+6)%7))};
 const color=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
 let name='';try{name=localStorage.getItem('prostor-ime')||''}catch(e){}
-let week=monday(new Date()),slots={},unsub=null,user=null,fs=null,editing=false;
+let week=monday(new Date()),slots={},unsub=null,user=null,fs=null,editing=false,expiring=[],checked=false;
+const limitKey=()=>key(addDays(new Date(),MAXD));
 
 firebase.initializeApp(window.FB_CONFIG);fs=firebase.firestore();
 firebase.auth().onAuthStateChanged(u=>{user=u;if(!u){if(unsub){unsub();unsub=null}return renderLogin()}if(!name)return renderName();listen()});
@@ -111,7 +114,7 @@ function renderName(){
 function listen(){
   if(unsub)unsub();
   const a=key(week),b=key(addDays(week,6));
-  slots={};render();
+  slots={};render();if(!checked){checked=true;checkExpiring()}
   unsub=fs.collection('p').where('d','>=',a).where('d','<=',b).onSnapshot(q=>{slots={};q.forEach(d=>slots[d.id]=d.data());render()},e=>{app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Nema pristupa</h2><p class="muted">Kalendar se nije učitao (${esc(e.code||e.message)}). Ako je ovo prvo pokretanje, u Firebaseu treba dodati pravila za kalendar.</p><button class="btn ghost" data-a="out">Odjava</button></div>`});
 }
 function render(){
@@ -135,7 +138,7 @@ function render(){
   }
   h+='</tbody></table></div>';
   h+=`<div class="leg">${[...who].map(n=>`<span><i style="background:${color(n)}"></i>${esc(n)}</span>`).join('')}<span>Prazno = slobodno. Klikni sat za zauzimanje.</span></div>`;
-  app.innerHTML=h;
+  app.innerHTML=banner()+h;
 }
 
 // Dijalog
@@ -147,24 +150,25 @@ function openSlot(id){
     const ids=Object.keys(slots).filter(x=>slots[x].g===s.g).sort(),last=+ids[ids.length-1].split('_')[1]+1;
     dlg.innerHTML=`<h2>Zauzeto</h2><div class="info"><b style="color:${color(s.n)}">${esc(s.n)}</b><br>${fmt(ids[0])}–${last}:00${s.k?'<br><span class="muted">'+esc(s.k)+'</span>':''}</div>
     <div class="btns"><button class="btn danger" data-a="del" data-g="${esc(s.g)}">Oslobodi termin</button><button class="btn ghost" data-a="close">Zatvori</button></div><div class="msg" id="dm"></div>`;
+  }else if(!isAdmin()&&id.split('_')[0]>limitKey()){
+    dlg.innerHTML=`<h2>Predaleko unaprijed</h2><p class="muted">Teretana se može zauzeti najviše 3 mjeseca unaprijed (do ${fmt(limitKey()+'_00').split(',')[0]}).</p><div class="btns"><button class="btn ghost" data-a="close">Zatvori</button></div>`;
   }else{
     pick={dur:1,rep:1,id};
     dlg.innerHTML=`<h2>Zauzmi teretanu</h2><div class="muted" style="font-size:17px">${fmt(id)}</div>
     <label for="kn">Klijent ili napomena (nije obavezno)</label><div class="field"><input id="kn" maxlength="40"></div>
     <label>Trajanje</label><div class="chips">${[1,2,3].map(n=>`<button class="chip" data-a="dur" data-v="${n}" aria-pressed="${n===1}">${n} h</button>`).join('')}</div>
-    <label>Ponavljanje</label><div class="chips">${[[1,'Samo ovaj put'],[4,'4 tjedna'],[8,'8 tjedana']].map(([n,t])=>`<button class="chip" data-a="rep" data-v="${n}" aria-pressed="${n===1}">${t}</button>`).join('')}</div>
+    <label>Ponavljanje</label><div class="chips">${(isAdmin()?[[1,'Samo ovaj put'],[4,'4 tjedna'],[12,'3 mjeseca'],[26,'6 mjeseci'],[52,'Godinu dana']]:[[1,'Samo ovaj put'],[4,'4 tjedna'],[8,'8 tjedana'],[13,'3 mjeseca']]).map(([n,t])=>`<button class="chip" data-a="rep" data-v="${n}" aria-pressed="${n===1}">${t}</button>`).join('')}</div>
     <div class="btns" style="margin-top:16px"><button class="btn" data-a="book">Označi zauzeto</button><button class="btn ghost" data-a="close">Odustani</button></div><div class="msg" id="dm"></div>`;
   }
   if(!dlg.open)dlg.showModal();
 }
-async function book(){
-  const m=$('dm'),note=$('kn').value.trim().slice(0,40),[k,hr]=pick.id.split('_'),fails=[];
-  if(+hr+pick.dur>H1){m.textContent='Termin prelazi zatvaranje ('+H1+':00).';return}
-  m.textContent='Spremam…';
-  const base=new Date(k+'T12:00:00');
-  for(let w=0;w<pick.rep;w++){
-    const d=key(addDays(base,7*w)),g=d+'_'+hr+'_'+Math.random().toString(36).slice(2,8),b=fs.batch(),refs=[];
-    for(let i=0;i<pick.dur;i++)refs.push(fs.doc('p/'+d+'_'+pad(+hr+i)));
+async function bookSeries(k,hr,dur,rep,note){
+  const fails=[],base=new Date(k+'T12:00:00'),lim=limitKey();let skipped=0;
+  for(let w=0;w<rep;w++){
+    const d=key(addDays(base,7*w));
+    if(!isAdmin()&&d>lim){skipped=rep-w;break}
+    const g=d+'_'+hr+'_'+Math.random().toString(36).slice(2,8),b=fs.batch(),refs=[];
+    for(let i=0;i<dur;i++)refs.push(fs.doc('p/'+d+'_'+pad(+hr+i)));
     try{
       const got=await Promise.all(refs.map(r=>r.get({source:'server'}))),taken=got.find(x=>x.exists);
       if(taken){const t=taken.data();fails.push(fmt(taken.id)+' (zauzeo '+t.n+')');continue}
@@ -172,9 +176,40 @@ async function book(){
       await b.commit();
     }catch(e){console.error(e);fails.push(fmt(d+'_'+hr)+' ('+(e.code||e.message||'greška')+')')}
   }
-  if(!fails.length){dlg.close();return}
+  return{fails,skipped,ok:rep-skipped-fails.length};
+}
+async function book(){
+  const m=$('dm'),note=$('kn').value.trim().slice(0,40),[k,hr]=pick.id.split('_');
+  if(+hr+pick.dur>H1){m.textContent='Termin prelazi zatvaranje ('+H1+':00).';return}
+  m.textContent='Spremam…';
+  const r=await bookSeries(k,hr,pick.dur,pick.rep,note);checkExpiring();
+  if(!r.fails.length&&!r.skipped){dlg.close();return}
   m.style.color='var(--down)';
-  m.innerHTML=(fails.length===pick.rep?'Nije spremljeno: ':'Spremljeno, osim: ')+esc(fails.join('; '))+'.';
+  m.innerHTML=(r.ok?'Spremljeno '+r.ok+'×. ':'Nije spremljeno. ')+(r.fails.length?'Nije prošlo: '+esc(r.fails.join('; '))+'. ':'')+(r.skipped?r.skipped+' termina je dalje od 3 mjeseca pa nisu upisani; produžit ćeš ih kad se pojavi podsjetnik.':'');
+}
+// Podsjetnik: tvoji ponavljajući termini kojima zadnji datum ističe u idućih 14 dana
+async function checkExpiring(){
+  if(!user)return;
+  try{
+    const q=await fs.collection('p').where('o','==',user.uid).get(),occ={},today=key(new Date()),soon=key(addDays(new Date(),14));
+    q.forEach(x=>{const v=x.data();(occ[v.g]=occ[v.g]||{d:v.d,hs:[],k:v.k||''}).hs.push(v.h)});
+    const ser={};
+    for(const o of Object.values(occ)){const h=Math.min(...o.hs),dur=o.hs.length,dow=(new Date(o.d+'T12:00:00').getDay()+6)%7,sk=dow+'_'+h+'_'+dur+'_'+o.k;(ser[sk]=ser[sk]||{dow,h,dur,k:o.k,ds:[]}).ds.push(o.d)}
+    let hid={};try{hid=JSON.parse(localStorage.getItem('prostor-skriveno')||'{}')}catch(e){}
+    expiring=Object.entries(ser).map(([sk,v])=>{v.ds.sort();v.last=v.ds[v.ds.length-1];v.sk=sk;return v}).filter(v=>v.ds.length>=2&&v.last>=today&&v.last<=soon&&hid[v.sk]!==v.last);
+  }catch(e){console.error(e);expiring=[]}
+  render();
+}
+function banner(){
+  if(!expiring.length)return'';
+  return expiring.map((v,i)=>{const d=new Date(v.last+'T12:00:00');return `<div class="card" style="border-color:var(--acc)"><b style="color:var(--acc)">⏰ Termin ističe</b><div style="margin:4px 0 10px">${DAYS[v.dow]} ${v.h}:00–${v.h+v.dur}:00${v.k?' ('+esc(v.k)+')':''}: zadnji upisani je ${d.getDate()}. ${MON[d.getMonth()]}.</div><div class="btns"><button class="btn" data-a="ext" data-i="${i}">Produži ${isAdmin()?'3 mjeseca':'do 3 mjeseca'}</button><button class="btn ghost" data-a="hide" data-i="${i}">Ne treba</button></div><div class="msg" id="em${i}"></div></div>`}).join('');
+}
+async function extend(i){
+  const v=expiring[i],m=$('em'+i);if(!v)return;m.textContent='Produžujem…';
+  const start=key(addDays(new Date(v.last+'T12:00:00'),7));
+  const r=await bookSeries(start,pad(v.h),v.dur,13,v.k);
+  m.textContent='Dodano '+r.ok+' termina.'+(r.fails.length?' Nije prošlo: '+r.fails.join('; ')+'.':'');
+  setTimeout(checkExpiring,1500);
 }
 async function del(g){
   const m=$('dm'),ids=Object.keys(slots).filter(x=>slots[x].g===g);
@@ -193,6 +228,8 @@ document.addEventListener('click',ev=>{
   if(a==='close')return dlg.close();
   if(a==='dur'||a==='rep'){pick[a]=+t.dataset.v;t.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===t));return}
   if(a==='book')return book();
+  if(a==='ext')return extend(+t.dataset.i);
+  if(a==='hide'){const v=expiring[+t.dataset.i];let hid={};try{hid=JSON.parse(localStorage.getItem('prostor-skriveno')||'{}')}catch(e){}hid[v.sk]=v.last;try{localStorage.setItem('prostor-skriveno',JSON.stringify(hid))}catch(e){}expiring.splice(+t.dataset.i,1);render();return}
   if(a==='del')return del(t.dataset.g);
 });
 $('who').addEventListener('click',renderName);
