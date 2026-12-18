@@ -92,7 +92,7 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return addDays(x,-((x.getDay()+6)%7))};
 const color=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]};
 let name='';try{name=localStorage.getItem('prostor-ime')||''}catch(e){}
-let week=monday(new Date()),slots={},unsub=null,user=null,fs=null,editing=false,expiring=[],checked=false,cfg=null,cfgUnsub=null,retried=0;
+let week=monday(new Date()),slots={},unsub=null,user=null,fs=null,editing=false,expiring=[],checked=false,cfg=null,cfgUnsub=null,retried=0,busy=false;
 const limitKey=()=>key(addDays(new Date(),MAXD));
 
 firebase.initializeApp(window.FB_CONFIG);fs=firebase.firestore();
@@ -198,7 +198,7 @@ function importCard(){
 async function each(list,fn,prog){for(let i=0;i<list.length;i+=25){await Promise.all(list.slice(i,i+25).map(fn));if(prog)prog(Math.min(i+25,list.length),list.length)}}
 async function runImport(){
   const m=$('im'),today=key(new Date()),wk=monday(new Date()),end=key(addDays(wk,52*7));
-  const btn=document.querySelector('[data-a=imp]');if(btn)btn.disabled=true;
+  const btn=document.querySelector('[data-a=imp]');if(btn)btn.disabled=true;busy=true;
   try{
     m.textContent='Čitam postojeće termine…';
     const q=await fs.collection('p').where('d','>=',today).where('d','<=',end).get(),exist={};
@@ -212,10 +212,10 @@ async function runImport(){
       for(let h=a;h<bh;h++){const id=d+'_'+pad(h);if(exist[id]){clash.push(fmt(id)+' ('+exist[id].n+')');continue}writes.push([id,{d,h,n:(n||name).slice(0,30),k:(k||'').slice(0,40),g,o:user.uid,t:Date.now()}])}
     }
     await each(writes,([id,v])=>fs.doc('p/'+id).set(v),(i,n)=>m.textContent='Upisujem… '+i+'/'+n);
-    plan=null;history.replaceState(null,'',location.pathname);checkExpiring();
+    busy=false;plan=null;history.replaceState(null,'',location.pathname);checkExpiring();
     m.textContent='';render();
     dlg.innerHTML=`<h2>Gotovo</h2><p>Obrisano ${mine.length} starih sati, upisano ${writes.length} sati.${clash.length?' Preskočeno jer je netko drugi već zauzeo: '+esc(clash.slice(0,8).join('; '))+(clash.length>8?' i još '+(clash.length-8):'')+'.':''}</p><div class="btns"><button class="btn" data-a="close">U redu</button></div>`;dlg.showModal();
-  }catch(e){console.error(e);m.style.color='var(--down)';m.textContent='Nije uspjelo ('+(e.code||e.message)+'). Osvježi stranicu i probaj ponovo.';if(btn)btn.disabled=false}
+  }catch(e){console.error(e);m.style.color='var(--down)';m.textContent='Nije uspjelo ('+(e.code||e.message)+'). Osvježi stranicu i probaj ponovo.';if(btn)btn.disabled=false;busy=false}
 }
 async function bookSeries(k,hr,dur,rep,note){
   const fails=[],base=new Date(k+'T12:00:00'),lim=limitKey();let skipped=0,ok=0;
@@ -313,6 +313,14 @@ $('who').addEventListener('click',renderName);
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm')document.querySelector('[data-a=savename]').click();if(e.key==='Enter'&&(e.target.id==='pw'||e.target.id==='em'))document.querySelector('[data-a=in]').click()});
 setInterval(()=>{if(user&&name&&!dlg.open)render()},5*60*1000);
+// Klizanje prstom lijevo/desno mijenja tjedan (okomito pomicanje ostaje normalno).
+let tx=null,ty=0;
+app.addEventListener('touchstart',e=>{if(e.touches.length!==1||!document.querySelector('.nav')){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+app.addEventListener('touchend',e=>{if(tx===null||dlg.open||editing||busy)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  week=addDays(week,dx<0?7:-7);listen();
+  const w=document.querySelector('.wrap');if(w&&w.animate)w.animate([{transform:`translateX(${dx<0?40:-40}px)`,opacity:.3},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});
+},{passive:true});
 </script>
 </body>
 </html>
