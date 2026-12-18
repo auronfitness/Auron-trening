@@ -193,6 +193,9 @@ function importCard(){
   const rows=plan.map(([ds,a,b,n,k])=>`<li>${ds.map(i=>DAYS[i]).join(', ')}: ${a}–${b} h${k?', '+esc(k):''}${n&&n!==name?' ('+esc(n)+')':''}</li>`).join('');
   return `<div class="card" style="border-color:var(--acc)"><b style="color:var(--acc)">Upis stalnog rasporeda</b><ul style="margin:6px 0;padding-left:20px">${rows}</ul><p class="muted" style="margin:0 0 10px">Upisuje se za idućih 52 tjedna, od danas. Prije toga brišu se <b>svi tvoji budući termini</b>. Tuđi termini ostaju.</p><div class="btns"><button class="btn" data-a="imp">Upiši</button><button class="btn ghost" data-a="impno">Odustani</button></div><div class="msg" id="im"></div></div>`;
 }
+// Firebase pravila u jednom batchu ne smiju previše puta čitati postavke, pa svaki sat pišemo zasebno,
+// po 25 istovremeno.
+async function each(list,fn,prog){for(let i=0;i<list.length;i+=25){await Promise.all(list.slice(i,i+25).map(fn));if(prog)prog(Math.min(i+25,list.length),list.length)}}
 async function runImport(){
   const m=$('im'),today=key(new Date()),wk=monday(new Date()),end=key(addDays(wk,52*7));
   const btn=document.querySelector('[data-a=imp]');if(btn)btn.disabled=true;
@@ -201,14 +204,14 @@ async function runImport(){
     const q=await fs.collection('p').where('d','>=',today).where('d','<=',end).get(),exist={};
     q.forEach(d=>exist[d.id]=d.data());
     const mine=Object.keys(exist).filter(id=>exist[id].o===user.uid);
-    for(let i=0;i<mine.length;i+=100){const b=fs.batch();mine.slice(i,i+100).forEach(id=>{b.delete(fs.doc('p/'+id));delete exist[id]});m.textContent='Brišem stare termine… '+Math.min(i+100,mine.length)+'/'+mine.length;await b.commit()}
+    await each(mine,id=>fs.doc('p/'+id).delete().then(()=>{delete exist[id]}),(i,n)=>m.textContent='Brišem stare termine… '+i+'/'+n);
     const writes=[],clash=[];
     for(let w=0;w<52;w++)for(const[ds,a,bh,n,k]of plan)for(const di of ds){
       const d=key(addDays(wk,w*7+di));if(d<today)continue;
       const g=d+'_'+pad(a)+'_'+Math.random().toString(36).slice(2,8);
       for(let h=a;h<bh;h++){const id=d+'_'+pad(h);if(exist[id]){clash.push(fmt(id)+' ('+exist[id].n+')');continue}writes.push([id,{d,h,n:(n||name).slice(0,30),k:(k||'').slice(0,40),g,o:user.uid,t:Date.now()}])}
     }
-    for(let i=0;i<writes.length;i+=100){const b=fs.batch();writes.slice(i,i+100).forEach(([id,v])=>b.set(fs.doc('p/'+id),v));m.textContent='Upisujem… '+Math.min(i+100,writes.length)+'/'+writes.length;await b.commit()}
+    await each(writes,([id,v])=>fs.doc('p/'+id).set(v),(i,n)=>m.textContent='Upisujem… '+i+'/'+n);
     plan=null;history.replaceState(null,'',location.pathname);checkExpiring();
     m.textContent='';render();
     dlg.innerHTML=`<h2>Gotovo</h2><p>Obrisano ${mine.length} starih sati, upisano ${writes.length} sati.${clash.length?' Preskočeno jer je netko drugi već zauzeo: '+esc(clash.slice(0,8).join('; '))+(clash.length>8?' i još '+(clash.length-8):'')+'.':''}</p><div class="btns"><button class="btn" data-a="close">U redu</button></div>`;dlg.showModal();
@@ -219,7 +222,7 @@ async function bookSeries(k,hr,dur,rep,note){
   for(let w=0;w<rep;w++){
     const d=key(addDays(base,7*w));
     if(!isAdmin()&&d>lim){skipped=rep-w;break}
-    const g=d+'_'+hr+'_'+Math.random().toString(36).slice(2,8),b=fs.batch(),refs=[];
+    const g=d+'_'+hr+'_'+Math.random().toString(36).slice(2,8),refs=[];
     for(let i=0;i<dur;i++)refs.push(fs.doc('p/'+d+'_'+pad(+hr+i)));
     try{
       const got=await Promise.all(refs.map(r=>r.get({source:'server'})));
@@ -227,7 +230,7 @@ async function bookSeries(k,hr,dur,rep,note){
       const other=got.filter(x=>x.exists&&x.data().o!==user.uid),free=refs.filter((r,i)=>!got[i].exists);
       other.forEach(x=>fails.push(fmt(x.id)+' (zauzeo '+x.data().n+')'));
       if(other.length&&other.length===refs.length)continue;
-      if(free.length){free.forEach(r=>{const h=+r.id.split('_')[1];b.set(r,{d,h,n:name,k:note,g,o:user.uid,t:Date.now()})});await b.commit()}
+      if(free.length)await Promise.all(free.map(r=>r.set({d,h:+r.id.split('_')[1],n:name,k:note,g,o:user.uid,t:Date.now()})));
       ok++;
     }catch(e){console.error(e);fails.push(fmt(d+'_'+hr)+' ('+(e.code||e.message||'greška')+')')}
   }
@@ -283,7 +286,7 @@ async function setBlocked(uid,block){
 async function del(g){
   const m=$('dm'),ids=Object.keys(slots).filter(x=>slots[x].g===g);
   m.textContent='Brišem…';
-  try{const b=fs.batch();ids.forEach(id=>b.delete(fs.doc('p/'+id)));await b.commit();dlg.close()}catch(e){m.style.color='var(--down)';m.textContent='Nije uspjelo ('+(e.code||'')+').'}
+  try{await Promise.all(ids.map(id=>fs.doc('p/'+id).delete()));dlg.close()}catch(e){m.style.color='var(--down)';m.textContent='Nije uspjelo ('+(e.code||'')+').'}
 }
 
 document.addEventListener('click',ev=>{
