@@ -15,14 +15,39 @@ service cloud.firestore {
         allow read, write: if tok.size() >= 20;
       }
     }
-    // Kalendar prostora: svaki zauzeti sat je jedan dokument. Samo create i delete,
-    // pa nitko ne može prepisati tuđi termin (dvostruko zauzimanje nije moguće).
+    // Kalendar teretane. cfg/prostor = {admin: uid, users: [emailovi]}.
+    // Samo administrator dodaje korisnike; samo oni (i administrator) vide i zauzimaju termine.
+    function cfgPath() { return /databases/$(database)/documents/cfg/prostor; }
+    function isAdm() {
+      return request.auth != null && exists(cfgPath()) && get(cfgPath()).data.admin == request.auth.uid;
+    }
+    function member() {
+      return isAdm() || (request.auth != null && exists(cfgPath())
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() in get(cfgPath()).data.users);
+    }
+    match /cfg/prostor {
+      allow get: if request.auth != null && (!exists(cfgPath()) || member());
+      // Prvi koji postavi kalendar postaje administrator (to radi Ivanov račun).
+      allow create: if request.auth != null && request.resource.data.admin == request.auth.uid
+        && request.resource.data.users is list;
+      allow update: if isAdm() && request.resource.data.admin == resource.data.admin
+        && request.resource.data.users is list;
+    }
+    // Svaki zauzeti sat je jedan dokument. Samo create i delete, pa nitko ne može
+    // prepisati tuđi termin. Ostali smiju najviše 93 dana unaprijed, administrator bez granice.
     match /p/{id} {
-      allow read, delete: if request.auth != null;
-      allow create: if request.auth != null
+      allow read: if member();
+      allow delete: if isAdm() || (member() && resource.data.o == request.auth.uid);
+      allow create: if member()
         && request.resource.data.o == request.auth.uid
         && request.resource.data.n is string && request.resource.data.n.size() <= 30
-        && request.resource.data.k is string && request.resource.data.k.size() <= 40;
+        && request.resource.data.k is string && request.resource.data.k.size() <= 40
+        && request.resource.data.d is string && request.resource.data.d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (isAdm() || timestamp.date(
+              int(request.resource.data.d.split('-')[0]),
+              int(request.resource.data.d.split('-')[1]),
+              int(request.resource.data.d.split('-')[2])) < request.time + duration.value(93, 'd'));
     }
   }
 }
