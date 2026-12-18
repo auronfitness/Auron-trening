@@ -15,24 +15,31 @@ service cloud.firestore {
         allow read, write: if tok.size() >= 20;
       }
     }
-    // Kalendar teretane. cfg/prostor = {admin: uid, users: [emailovi]}.
-    // Samo administrator dodaje korisnike; samo oni (i administrator) vide i zauzimaju termine.
+    // Kalendar teretane. cfg/prostor = {admin: uid, blocked: [uid-ovi bez pristupa]}.
+    // Svatko s računom ima pristup, osim onih kojima ga je administrator uklonio.
     function cfgPath() { return /databases/$(database)/documents/cfg/prostor; }
     function isAdm() {
       return request.auth != null && exists(cfgPath()) && get(cfgPath()).data.admin == request.auth.uid;
     }
     function member() {
-      return isAdm() || (request.auth != null && exists(cfgPath())
-        && request.auth.token.email != null
-        && request.auth.token.email.lower() in get(cfgPath()).data.users);
+      return request.auth != null && exists(cfgPath())
+        && (get(cfgPath()).data.admin == request.auth.uid
+          || !(request.auth.uid in get(cfgPath()).data.get('blocked', [])));
     }
     match /cfg/prostor {
-      allow get: if request.auth != null && (!exists(cfgPath()) || member());
-      // Prvi koji postavi kalendar postaje administrator (to radi Ivanov račun).
+      allow get: if request.auth != null;
       allow create: if request.auth != null && request.resource.data.admin == request.auth.uid
         && request.resource.data.users is list;
-      allow update: if isAdm() && request.resource.data.admin == resource.data.admin
-        && request.resource.data.users is list;
+      allow update: if isAdm() && request.resource.data.admin == resource.data.admin;
+    }
+    // Popis korisnika kalendara: svatko upisuje sebe, administrator vidi sve.
+    match /u/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isAdm());
+      allow list: if isAdm();
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['e', 'n', 't'])
+        && request.resource.data.e is string && request.resource.data.e.size() <= 100
+        && request.resource.data.n is string && request.resource.data.n.size() <= 30;
     }
     // Svaki zauzeti sat je jedan dokument. Samo create i delete, pa nitko ne može
     // prepisati tuđi termin. Ostali smiju najviše 93 dana unaprijed, administrator bez granice.

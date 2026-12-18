@@ -97,7 +97,9 @@ const limitKey=()=>key(addDays(new Date(),MAXD));
 
 firebase.initializeApp(window.FB_CONFIG);fs=firebase.firestore();
 firebase.auth().onAuthStateChanged(u=>{user=u;cfg=null;checked=false;if(cfgUnsub){cfgUnsub();cfgUnsub=null}if(!u){if(unsub){unsub();unsub=null}return renderLogin()}if(!name)return renderName();start()});
-// Postavke: cfg/prostor = {admin: uid administratora, users: [emailovi koji smiju koristiti kalendar]}
+// Postavke: cfg/prostor = {admin: uid administratora, blocked: [uid-ovi kojima je uklonjen pristup]}.
+// Svatko tko napravi račun ima pristup; svaki korisnik upiše se u u/{uid} da ga administrator vidi na popisu.
+function register(){fs.doc('u/'+user.uid).set({e:(user.email||'').toLowerCase(),n:name.slice(0,30),t:Date.now()}).catch(e=>console.error(e))}
 function start(){
   if(cfgUnsub)return listen();
   app.innerHTML='<p class="muted">Učitavam…</p>';
@@ -110,14 +112,15 @@ function start(){
       return noAccess('Kalendar još nije postavljen. Javi Ivanu.');
     }
     cfg=d.data();
-    if(first)listen();else render();
-  },e=>noAccess(/permission/.test(e.code||'')?'Tvoj račun ('+(user.email||'')+') još nema pristup. Javi Ivanu da te doda.':'Greška: '+(e.code||e.message)));
+    if((cfg.blocked||[]).includes(user.uid))return noAccess('Nemaš više pristup kalendaru. Javi Ivanu ako je to greška.');
+    if(first){register();listen()}else render();
+  },e=>noAccess(/permission/.test(e.code||'')?'Tvoj račun ('+(user.email||'')+') nema pristup. Javi Ivanu.':'Greška: '+(e.code||e.message)));
 }
 function noAccess(t){if(unsub){unsub();unsub=null}$('who').hidden=true;app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Nema pristupa</h2><p class="muted">${esc(t)}</p><div class="btns"><button class="btn ghost" data-a="retry">Probaj ponovo</button><button class="btn ghost" data-a="out">Odjava</button></div></div>`}
 
 function renderLogin(){
   $('who').hidden=true;
-  app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Prijavi se</h2><p class="muted" style="margin:0 0 6px">Koristi isti email i lozinku kao u aplikaciji Auron Trening. Ako nemaš račun, upiši email koji si dao Ivanu i smisli lozinku pa klikni „Napravi račun”.</p>
+  app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Prijavi se</h2><p class="muted" style="margin:0 0 6px">Koristi isti email i lozinku kao u aplikaciji Auron Trening. Ako nemaš račun, upiši svoj email i smisli lozinku pa klikni „Napravi račun”.</p>
   <label for="em">Email</label><div class="field"><input id="em" type="email" autocomplete="username" inputmode="email"></div>
   <label for="pw">Lozinka (najmanje 6 znakova)</label><div class="field"><input id="pw" type="password" autocomplete="current-password"></div>
   <div class="btns" style="margin-top:14px"><button class="btn" data-a="in">Prijava</button><button class="btn ghost" data-a="up">Napravi račun</button></div><div class="msg" id="lm"></div></div>`;
@@ -232,21 +235,19 @@ async function extend(i){
   m.textContent='Dodano '+r.ok+' termina.'+(r.fails.length?' Nije prošlo: '+r.fails.join('; ')+'.':'');
   setTimeout(checkExpiring,1500);
 }
-function openUsers(){
-  const us=(cfg.users||[]).slice().sort();
-  dlg.innerHTML=`<h2>Korisnici</h2><p class="muted" style="margin:4px 0 10px">Samo ovi emailovi vide i zauzimaju teretanu. Nakon što dodaš email, osoba otvori stranicu, upiše taj email i lozinku po želji i klikne „Napravi račun”.</p>
-  ${us.length?us.map(e=>`<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0"><span style="flex:1;overflow-wrap:anywhere">${esc(e)}</span><button class="btn ghost" style="min-height:40px;padding:4px 12px" data-a="urem" data-e="${esc(e)}">Makni</button></div>`).join(''):'<p class="muted">Još nema dodanih korisnika.</p>'}
-  <label for="ue">Novi korisnik (email)</label><div class="field"><input id="ue" type="email" inputmode="email" autocomplete="off"></div>
-  <div class="btns" style="margin-top:12px"><button class="btn" data-a="uadd">Dodaj</button><button class="btn ghost" data-a="close">Zatvori</button></div><div class="msg" id="dm"></div>`;
-  if(!dlg.open)dlg.showModal();
+async function openUsers(){
+  dlg.innerHTML='<h2>Korisnici</h2><p class="muted">Učitavam…</p>';if(!dlg.open)dlg.showModal();
+  let list=[];
+  try{const q=await fs.collection('u').get();q.forEach(d=>list.push({id:d.id,...d.data()}))}catch(e){dlg.innerHTML=`<h2>Korisnici</h2><p class="muted">Nije uspjelo (${esc(e.code||'')}). Provjeri jesu li u Firebaseu objavljena nova pravila.</p><div class="btns"><button class="btn ghost" data-a="close">Zatvori</button></div>`;return}
+  const bl=cfg.blocked||[];
+  list=list.filter(u=>u.id!==cfg.admin).sort((a,b)=>(bl.includes(a.id)-bl.includes(b.id))||String(a.n).localeCompare(b.n));
+  dlg.innerHTML=`<h2>Korisnici</h2><p class="muted" style="margin:4px 0 10px">Svatko tko napravi račun može zauzimati teretanu. Ovdje možeš nekome ukloniti pristup ili ga vratiti. Termine koje je već zauzeo možeš osloboditi u kalendaru.</p>
+  ${list.length?list.map(u=>{const b=bl.includes(u.id);return `<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0${b?';opacity:.55':''}"><span style="flex:1;overflow-wrap:anywhere"><b>${esc(u.n||'?')}</b><br><span class="muted" style="font-size:14px">${esc(u.e)}${b?' · uklonjen':''}</span></span><button class="btn ${b?'ghost':'danger'}" style="min-height:40px;padding:4px 12px" data-a="${b?'uback':'ublock'}" data-u="${esc(u.id)}">${b?'Vrati':'Ukloni'}</button></div>`}).join(''):'<p class="muted">Još se nitko nije prijavio. Korisnik se pojavi ovdje kad prvi put otvori kalendar.</p>'}
+  <div class="btns" style="margin-top:12px"><button class="btn ghost" data-a="close">Zatvori</button></div><div class="msg" id="dm"></div>`;
 }
-async function addUser(){
-  const e=$('ue').value.trim().toLowerCase(),m=$('dm');
-  if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='Upiši ispravan email.';return}
-  try{await fs.doc('cfg/prostor').update({users:firebase.firestore.FieldValue.arrayUnion(e)});openUsers()}catch(x){m.textContent='Nije uspjelo ('+(x.code||'')+').'}
-}
-async function remUser(e){
-  try{await fs.doc('cfg/prostor').update({users:firebase.firestore.FieldValue.arrayRemove(e)});openUsers()}catch(x){$('dm').textContent='Nije uspjelo ('+(x.code||'')+').'}
+async function setBlocked(uid,block){
+  const F=firebase.firestore.FieldValue;
+  try{await fs.doc('cfg/prostor').update({blocked:block?F.arrayUnion(uid):F.arrayRemove(uid)});cfg.blocked=(cfg.blocked||[]).filter(x=>x!==uid).concat(block?[uid]:[]);openUsers()}catch(e){$('dm').textContent='Nije uspjelo ('+(e.code||'')+').'}
 }
 async function del(g){
   const m=$('dm'),ids=Object.keys(slots).filter(x=>slots[x].g===g);
@@ -258,11 +259,10 @@ document.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a;
   if(a==='in'||a==='up'){const em=$('em').value.trim(),pw=$('pw').value,m=$('lm');if(!em||pw.length<6){m.textContent='Upiši email i lozinku od najmanje 6 znakova.';return}m.textContent='Prijavljujem…';const au=firebase.auth();(a==='in'?au.signInWithEmailAndPassword(em,pw):au.createUserWithEmailAndPassword(em,pw)).catch(e=>{const c=e.code||'';m.textContent=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Pogrešan email ili lozinka.':/email-already-in-use/.test(c)?'Taj email već ima račun, klikni „Prijava”.':/network/.test(c)?'Nema interneta.':'Prijava nije uspjela: '+c});return}
   if(a==='out'){firebase.auth().signOut();return}
-  if(a==='savename'){const v=$('nm').value.trim();if(!v)return;name=v;editing=false;try{localStorage.setItem('prostor-ime',v)}catch(e){}start();return}
+  if(a==='savename'){const v=$('nm').value.trim();if(!v)return;name=v;editing=false;try{localStorage.setItem('prostor-ime',v)}catch(e){}if(cfg)register();start();return}
   if(a==='retry'){if(cfgUnsub){cfgUnsub();cfgUnsub=null}cfg=null;start();return}
   if(a==='users')return openUsers();
-  if(a==='uadd')return addUser();
-  if(a==='urem')return remUser(t.dataset.e);
+  if(a==='ublock'||a==='uback')return setBlocked(t.dataset.u,a==='ublock');
   if(a==='cancelname'){editing=false;render();return}
   if(a==='prev'||a==='next'||a==='now'){week=a==='now'?monday(new Date()):addDays(week,a==='prev'?-7:7);listen();return}
   if(a==='slot')return openSlot(t.dataset.id);
