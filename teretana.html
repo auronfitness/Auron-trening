@@ -279,11 +279,14 @@ async function extend(i){
 async function openUsers(){
   dlg.innerHTML='<h2>Korisnici</h2><p class="muted">Učitavam…</p>';if(!dlg.open)dlg.showModal();
   let list=[];
-  try{const q=await fs.collection('u').get();q.forEach(d=>list.push({id:d.id,...d.data()}))}catch(e){dlg.innerHTML=`<h2>Korisnici</h2><p class="muted">Nije uspjelo (${esc(e.code||'')}). Provjeri jesu li u Firebaseu objavljena nova pravila.</p><div class="btns"><button class="btn ghost" data-a="close">Zatvori</button></div>`;return}
+  try{const q=await fs.collection('u').get();q.forEach(d=>list.push({id:d.id,...d.data()}))
+    // i svi koji su zauzeli termin (zadnjih 60 dana i dalje), čak i ako se još nisu upisali na popis
+    try{const z=await fs.collection('p').where('d','>=',key(addDays(new Date(),-60))).get();z.forEach(d=>{const o=d.data();if(o.o&&!list.some(u=>u.id===o.o))list.push({id:o.o,n:o.n||'?',e:'',bk:1})})}catch(e){}
+  }catch(e){dlg.innerHTML=`<h2>Korisnici</h2><p class="muted">Nije uspjelo (${esc(e.code||'')}). Provjeri jesu li u Firebaseu objavljena nova pravila.</p><div class="btns"><button class="btn ghost" data-a="close">Zatvori</button></div>`;return}
   const bl=cfg.blocked||[];
   list=list.filter(u=>u.id!==cfg.admin).sort((a,b)=>(bl.includes(a.id)-bl.includes(b.id))||String(a.n).localeCompare(b.n));
   dlg.innerHTML=`<h2>Korisnici</h2><p class="muted" style="margin:4px 0 10px">Svatko tko napravi račun može zauzimati teretanu. Ovdje možeš nekome ukloniti pristup ili ga vratiti. Termine koje je već zauzeo možeš osloboditi u kalendaru.</p>
-  ${list.length?list.map(u=>{const b=bl.includes(u.id);return `<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0${b?';opacity:.55':''}"><span style="flex:1;overflow-wrap:anywhere"><b>${esc(u.n||'?')}</b><br><span class="muted" style="font-size:14px">${esc(u.e)}${b?' · uklonjen':''}</span></span><button class="btn ${b?'ghost':'danger'}" style="min-height:40px;padding:4px 12px" data-a="${b?'uback':'ublock'}" data-u="${esc(u.id)}">${b?'Vrati':'Ukloni'}</button></div>`}).join(''):'<p class="muted">Još se nitko nije prijavio. Korisnik se pojavi ovdje kad prvi put otvori kalendar.</p>'}
+  ${list.length?list.map(u=>{const b=bl.includes(u.id);return `<div style="display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0${b?';opacity:.55':''}"><span style="flex:1;overflow-wrap:anywhere"><b>${esc(u.n||'?')}</b><br><span class="muted" style="font-size:14px">${u.bk?'ima termin, e-mail još nije poznat':esc(u.e)}${b?' · uklonjen':''}</span></span><button class="btn ${b?'ghost':'danger'}" style="min-height:40px;padding:4px 12px" data-a="${b?'uback':'ublock'}" data-u="${esc(u.id)}">${b?'Vrati':'Ukloni'}</button></div>`}).join(''):'<p class="muted">Još se nitko nije prijavio. Korisnik se pojavi ovdje kad prvi put otvori kalendar.</p>'}
   <div class="btns" style="margin-top:12px"><button class="btn ghost" data-a="close">Zatvori</button></div><div class="msg" id="dm"></div>`;
 }
 async function setBlocked(uid,block){
