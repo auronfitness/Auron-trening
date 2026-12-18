@@ -82,6 +82,7 @@ main{max-width:760px;margin:0 auto;padding:16px 12px 190px}
 .delta.up{color:var(--up)}.delta.down{color:var(--down)}
 .note{width:100%;margin-top:10px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:10px 12px;font-size:16px}
 .add{margin-top:4px;width:100%;min-height:48px;border:2px dashed var(--line);border-radius:12px;font-weight:700;color:var(--acc)}
+.kb .bar{visibility:hidden}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#0a0a0a;color:var(--ink);border-top:1px solid var(--acc);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .tmr{max-width:760px;margin:0 auto 8px;display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .tmr .tt{flex:1;color:var(--mute);font-size:15px;font-weight:600}
@@ -470,7 +471,10 @@ function rtBgStop(){try{if(RT.bg){RT.bg.pause();if(RT.bgu)URL.revokeObjectURL(RT
 function rtBgStart(){
  rtBgStop();RT.bgDone=false;const d=Math.max(0,(RT.end-Date.now())/1000);if(!d)return;
  const seg=d>10.5?[[d-10,0]].concat(RT_SND.w10,[[10-.3,0]]):[[d,0]];
+ const t0=RT.end-d*1000;RT.bgT0=t0;RT.bgEndAt=d;
  try{RT.bgu=rtWav(seg.concat(RT_SND.end,[[.5,0]]),11025);const a=new Audio(RT.bgu);a.volume=1;RT.bg=a;RT.bgOn=true;
+  // iOS krene svirati s kašnjenjem: kad stvarno krene, preskoči na pravo mjesto da beep pada točno sa satom
+  a.addEventListener('playing',()=>{try{const want=(Date.now()-t0)/1000;if(want>0&&Math.abs(a.currentTime-want)>.15)a.currentTime=want}catch(e){}});
   const p=a.play();if(p&&p.catch)p.catch(()=>{RT.bgOn=false});a.onended=()=>{RT.bgOn=false;RT.bgDone=true}}catch(e){RT.bgOn=false}
 }
 function rtTone(k,ds,vib){
@@ -481,9 +485,16 @@ function rtTone(k,ds,vib){
 }
 function rtBeep(){rtTone('end',[[0,.3],[.42,.3],[.84,.6]],[300,150,300,150,500])}
 function rtWarn(){rtTone('w10',[[0,.3]],[200])}
+function rtSync(){
+ // dok je ekran upaljen: drži pozadinski zvuk točno uz sat
+ const a=RT.bg;if(!RT.bgOn||!a||a.paused||!RT.bgT0)return;try{const want=(Date.now()-RT.bgT0)/1000;if(want<RT.bgEndAt-.3&&Math.abs(a.currentTime-want)>.25)a.currentTime=want}catch(e){}
+}
 function rtTick(){
  if(!RT.end){clearInterval(RT.iv);RT.iv=null;return}
  const left=Math.ceil((RT.end-Date.now())/1000);
+ // sat je istekao, a pozadinski zvuk kasni (još nije došao do kraja): odmah zasviraj kraj
+ if(left<=0&&RT.bgOn&&RT.bg){let late=true;try{late=RT.bg.paused||RT.bg.currentTime<RT.bgEndAt-.2}catch(e){}if(late){rtBgStop();RT.bgDone=false}}
+ if(left>0)rtSync();
  if(left<=0){RT.end=0;RT.done=true;clearInterval(RT.iv);RT.iv=null;if(!RT.bgDone)rtBeep();rtDraw();clearTimeout(RT.dt);RT.dt=setTimeout(()=>{RT.done=false;rtDraw()},15000);return}
  if(left<=10&&RT.w10!==RT.end){RT.w10=RT.end;rtWarn()}
  const v=document.getElementById('rtv');if(v)v.textContent=mmss(left);else rtDraw();
@@ -527,7 +538,7 @@ function renderPair(){
 }
 function renderPwork(){
  const P=pairOf(view.p);if(!P){view={v:'home'};return renderHome()}
- const sids=pairSids(P,view.d,view.date);view.sids=sids;for(const id of sids){const x=sess[id],c=x&&clients().find(k=>k.id===x.c),pl=c&&c.plans[x.d];if(pl&&!x.abs)(x.ex||[]).forEach((e,i)=>{const n=pl.x[i];if(n&&e.n!==n&&!(e.s||[]).some(z=>num(z.r))){e.n=n;save(id)}});if(pl&&!x.abs&&x.ex.length<pl.x.length&&!x.ex.some(e=>(e.s||[]).some(z=>num(z.r)))){const add=buildEx(x.c,x.d,id,4).slice(x.ex.length);x.ex.push(...add);save(id)}}const xs=sids.map(id=>({id,x:sess[id]})).filter(o=>o.x);
+ const sids=pairSids(P,view.d,view.date);view.sids=sids;for(const id of sids){const x=sess[id],c=x&&clients().find(k=>k.id===x.c),pl=c&&c.plans[x.d];if(pl&&!x.abs)(x.ex||[]).forEach((e,i)=>{const n=pl.x[i];if(n&&e.n!==n&&!(e.s||[]).some(z=>num(z.r))){e.n=n;save(id)}});if(pl&&!x.abs&&x.ex.length<pl.x.length&&!x.ex.some(e=>(e.s||[]).some(z=>num(z.r)))){const add=buildEx(x.c,x.d,id,4).slice(x.ex.length);x.ex.push(...add);save(id)}if(x&&!x.abs){let ch=false;for(const e of x.ex||[]){e.s=e.s&&e.s.length?e.s:[{k:0,r:0}];while(e.s.length<4){e.s.push({k:num(e.s[e.s.length-1].k),r:0});ch=true}}if(ch)save(id)}}const xs=sids.map(id=>({id,x:sess[id]})).filter(o=>o.x);
  const pl=(clients().find(k=>k.id===P.m[0])||client()).plans[view.d]||{l:view.d};
  head(`${pl.l} · ${P.name}`,`${fDY(view.date)} · <span id="sync">${esc(syncTxt)}</span>`,P.id);
  const cs=xs.map(o=>clients().find(k=>k.id===o.x.c)||{});
@@ -700,6 +711,11 @@ document.addEventListener('input',ev=>{
  const s=e.s[+t.closest('.set').dataset.j];s[f]=num(t.value);updEx(card);save(sid);
 });
 document.addEventListener('change',async ev=>{if(ev.target.id==='rxs'){view.rx=ev.target.value;return render()}if(ev.target.id!=='imp')return;const f=ev.target.files[0];if(!f)return;const m=document.getElementById('impmsg');try{const o=JSON.parse(await f.text());if(!o||o.app!=='auron-trening'||typeof o.sess!=='object')throw 0;const n=Object.keys(o.sess).filter(k=>!sess[k]).length;Object.assign(sess,o.sess);if(o.cfg&&o.cfg.clients){ensureCfg();for(const k of o.cfg.clients)if(!cfg.clients.find(x=>x.id===k.id))cfg.clients.push(k)}lsSave();render();const mm=document.getElementById('impmsg');if(mm)mm.textContent='Vraćeno: '+n+' novih treninga.'}catch(e){m.textContent='Ova datoteka nije kopija iz Auron Treninga.'}});
+// iOS: kad se otvori tipkovnica, traka s odmorom "odluta" s dna i zapne na krivom mjestu
+const isTyp=t=>t&&t.matches&&t.matches('input:not([type=button]):not([type=checkbox]):not([type=date]),textarea');
+document.addEventListener('focusin',ev=>{if(isTyp(ev.target))document.body.classList.add('kb')});
+document.addEventListener('focusout',ev=>{if(!isTyp(ev.target))return;setTimeout(()=>{if(isTyp(document.activeElement))return;document.body.classList.remove('kb');const b=document.querySelector('.bar');if(b){b.style.transform='translateZ(0)';requestAnimationFrame(()=>{b.style.transform='';window.scrollTo(window.scrollX,window.scrollY)})}},80)});
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(visualViewport.height>window.innerHeight*.85&&!isTyp(document.activeElement))document.body.classList.remove('kb')});
 document.addEventListener('focusin',ev=>{const t=ev.target;if(t.matches&&t.matches('.step input'))setTimeout(()=>{try{t.select()}catch(e){}},0)});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'){const t=ev.target;if(t.id==='lpw')document.querySelector('[data-a=login]').click();if(t.id==='rn')document.querySelector('[data-a=savren]').click();if(t.id==='ncn')document.querySelector('[data-a=addcl]').click();if(t.id==='nx')document.querySelector('[data-a=addex]').click();if(t.matches&&t.matches('.step input'))t.blur()}});
 render();
