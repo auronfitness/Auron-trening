@@ -163,13 +163,18 @@ async function book(){
   m.textContent='Spremam…';
   const base=new Date(k+'T12:00:00');
   for(let w=0;w<pick.rep;w++){
-    const d=key(addDays(base,7*w)),g=d+'_'+hr+'_'+Math.random().toString(36).slice(2,8),b=fs.batch();
-    for(let i=0;i<pick.dur;i++)b.set(fs.doc('p/'+d+'_'+pad(+hr+i)),{d,h:+hr+i,n:name,k:note,g,o:user.uid,t:Date.now()});
-    try{await b.commit()}catch(e){fails.push(fmt(d+'_'+hr))}
+    const d=key(addDays(base,7*w)),g=d+'_'+hr+'_'+Math.random().toString(36).slice(2,8),b=fs.batch(),refs=[];
+    for(let i=0;i<pick.dur;i++)refs.push(fs.doc('p/'+d+'_'+pad(+hr+i)));
+    try{
+      const got=await Promise.all(refs.map(r=>r.get({source:'server'}))),taken=got.find(x=>x.exists);
+      if(taken){const t=taken.data();fails.push(fmt(taken.id)+' (zauzeo '+t.n+')');continue}
+      refs.forEach((r,i)=>b.set(r,{d,h:+hr+i,n:name,k:note,g,o:user.uid,t:Date.now()}));
+      await b.commit();
+    }catch(e){console.error(e);fails.push(fmt(d+'_'+hr)+' ('+(e.code||e.message||'greška')+')')}
   }
   if(!fails.length){dlg.close();return}
   m.style.color='var(--down)';
-  m.innerHTML=(fails.length===pick.rep?'Nije spremljeno: ':'Spremljeno, osim: ')+esc(fails.join('; '))+'. Termin je već zauzet ili nema interneta.';
+  m.innerHTML=(fails.length===pick.rep?'Nije spremljeno: ':'Spremljeno, osim: ')+esc(fails.join('; '))+'.';
 }
 async function del(g){
   const m=$('dm'),ids=Object.keys(slots).filter(x=>slots[x].g===g);
