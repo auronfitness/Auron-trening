@@ -400,7 +400,7 @@ function buildEx(cid,day,id,min){
  const c=clients().find(k=>k.id===cid)||client(),p=c.plans[day];
  return planNames(cid,day,id).map(n=>{const l=lastEx(cid,n,id);const f=l&&(l.e.s||[]).find(x=>num(x.r));const pk=p.kg&&p.kg[n],ls=f?(l.e.s||[]).filter(x=>num(x.r)).map(x=>({k:num(x.k),r:0})):null;
   const s=ls&&ls.length?ls:f?[{k:num(f.k),r:num(f.r)}]:pk?pk.map(k=>({k,r:0})):[{k:0,r:0}];
-  while(min&&s.length<min)s.push({k:num(s[s.length-1].k),r:0});return {n,s,note:l&&l.e.note?l.e.note:''}});
+  while(min&&s.length<min)s.push({k:num(s[s.length-1].k),r:0});const o={n,s,note:l&&l.e.note?l.e.note:''},q=ls&&l.e.r1?l.e.s.slice(0,l.e.r1).filter(x=>num(x.r)).length:0;if(q>2)o.r1=q;return o});
 }
 const NS4_SKIP=/^(mario|vlado)$/; // svi ostali: 4 serije po vježbi
 function newSession(day,cid,o){
@@ -431,6 +431,9 @@ function setRow(e,j,l){
  <button class="x" data-a="del" aria-label="Obriši seriju">×</button>${ps?`<div class="setprev"><span></span><span>prošli put: ${num(ps.r)}</span></div>`:''}
  <div class="setft"><button class="rtb" data-a="rt" data-s="${rest(e.n)}">⏱ Odmor ${mmss(rest(e.n))}</button><span class="setvol" data-sv>${vol(s)?fmt(vol(s))+' kg':''}</span></div></div>`;
 }
+// Kružni u paru: e.r1 = koliko serija pripada 1. krugu (zadano 2), ostale su u 2. krugu
+const rgOf=(e,r)=>r?[e.r1||2,999]:[0,e.r1||2];
+function redrawEx(sid,i){const x=sess[sid],e=x.ex[i];document.querySelectorAll(`.ex[data-sid="${sid}"][data-i="${i}"]`).forEach(c=>{c.outerHTML=exCard(x,e,i,sid,c.dataset.who,c.dataset.rg?rgOf(e,+c.dataset.rg.split(',')[0]>0?1:0):null)});updTot()}
 function exCard(x,e,i,sid,who,rg){
  sid=sid||view.sid;const ra=rg?rg[0]:0,rb=rg?rg[1]:999;const l=lastEx(x.c,e.n,sid,x.date);
  return `<section class="card ex" data-i="${i}" data-sid="${esc(sid)}"${rg?` data-rg="${rg.join(',')}"`:''}${who?` data-who="${esc(who)}"`:''}>${who?`<div class="who">${esc(who)}</div>`:''}<h3>${esc(e.n)}</h3>
@@ -438,7 +441,7 @@ function exCard(x,e,i,sid,who,rg){
  <div class="last">${l?`Prošli put (${fD(l.s.date)}): ${esc(setsTxt(l.e))} — ${fmt(exVol(l.e))} kg`:(e.s.length>1&&e.s.some(z=>num(z.k))?'Prvi put — početne kilaže iz plana. Ako je lako ili teško, promijeni s − / +.':'Prvi put — nema prošlog unosa')}</div>${rg&&ra>0?'':hint(l)}
  <div class="heads"><span></span><span>kg</span><span>ponavljanja</span><span></span></div>
  <div class="sets">${e.s.map((s,j)=>j>=ra&&j<rb?setRow(e,j,l):'').join('')}</div>
- ${rg&&ra===0?'':'<button class="add" data-a="addset">+ Dodaj seriju</button>'}
+ <button class="add" data-a="addset">+ Dodaj seriju</button>
  <div class="exfoot"><span class="muted">${e.s.length} serij${e.s.length===1?'a':e.s.length<5?'e':'a'} · volumen</span><span><span class="big" data-ev>${fmt(exVol(e))} kg</span> <span data-ed>${delta(exVol(e),l&&exVol(l.e))}</span></span></div>
  ${rg?'':'<button class="rtb" style="margin-top:10px" data-a="rt" data-s="120">⏱ Odmor do iduće vježbe 2:00</button>'}
  ${rg&&ra===0?'':`<input class="note" data-f="note" value="${esc(e.note||'')}" placeholder="Napomena (npr. bučice 10 kg, traka…)" aria-label="Napomena za ${esc(e.n)}">`}
@@ -571,7 +574,7 @@ function renderPwork(){
  const zag=zags.length===1?`<div class="rule zag"><b>Zagrijavanje</b><br>${esc(zags[0]).replace(/\n/g,'<br>')}</div>`:'';
  const att=`<div class="card"><p class="muted" style="margin:0 0 8px;font-size:15px">Tko je došao? Dodirni ime ako netko nije došao.</p><div class="att">${xs.map(o=>`<button class="chip${o.x.abs?' no':''}" data-a="att" data-sid="${esc(o.id)}" aria-pressed="${!o.x.abs}">${esc(cname(o.x.c))} ${o.x.abs?'✗ nije došao':'✓ došao'}</button>`).join('')}</div></div>`;
  const here=xs.filter(o=>!o.x.abs),n=Math.max(0,...here.map(o=>o.x.ex.length));
- let st='';for(let r=0;r<2;r++){if(r)st+=`<div class="card" style="margin-top:28px;text-align:center"><button class="rtb" data-a="rt" data-s="120">⏱ Odmor prije 2. kruga 2:00</button></div>`;st+=`<h2 class="sect" style="font-size:28px;color:var(--acc);margin-top:${r?40:16}px">${r+1}. krug</h2>`;for(let i=0;i<n;i++){const cards=here.filter(o=>o.x.ex[i]).map(o=>exCard(o.x,o.x.ex[i],i,o.id,cname(o.x.c),r?[2,99]:[0,2])).join('');if(cards)st+=`<h2 class="sect">${r+1}. krug · Stanica ${i+1}</h2>`+cards}}
+ let st='';for(let r=0;r<2;r++){if(r)st+=`<div class="card" style="margin-top:28px;text-align:center"><button class="rtb" data-a="rt" data-s="120">⏱ Odmor prije 2. kruga 2:00</button></div>`;st+=`<h2 class="sect" style="font-size:28px;color:var(--acc);margin-top:${r?40:16}px">${r+1}. krug</h2>`;for(let i=0;i<n;i++){const cards=here.filter(o=>o.x.ex[i]).map(o=>exCard(o.x,o.x.ex[i],i,o.id,cname(o.x.c),rgOf(o.x.ex[i],r))).join('');if(cards)st+=`<h2 class="sect">${r+1}. krug · Stanica ${i+1}</h2>`+cards}}
  const nb=here.map(o=>{const c=clients().find(k=>k.id===o.x.c)||{};return `<div class="rule"><b>${esc(c.name||'')}</b><textarea class="nbox" data-f="cnap" data-cid="${esc(o.x.c)}" placeholder="Napomena (po želji)…" rows="2">${esc(c.nap||'')}</textarea></div>`}).join('');
  app.innerHTML=dateBox(view.date)+att+(here.length?nb+st:`<div class="card"><p class="muted" style="margin:0">Nitko nije označen kao prisutan.</p></div>`);
  barwrap.innerHTML=`<div class="bar"><div id="rtw">${rtHtml()}</div><div class="row"><div class="tot"><small>Volumen treninga</small><b id="tot" style="font-size:20px;line-height:1.2"></b></div><button class="btn" data-a="pair" data-p="${esc(P.id)}">Završi</button></div></div>`;
@@ -820,9 +823,10 @@ document.addEventListener('click',ev=>{
  if(a==='delsess'&&view.v==='work'){if(armed!=='del'){armed='del';b.textContent='Sigurno? Dodirni opet za brisanje';return}delTok[view.sid]=tokOf(sess[view.sid].c);delete sess[view.sid];save(view.sid,true);return go({v:'home'})}
  if(a==='addex'&&view.v==='work'){const n=document.getElementById('nx').value.trim();if(!n)return;const l=lastEx(x.c,n,view.sid);const f=l&&l.e.s.find(s=>num(s.r));x.ex.push({n,s:[f?{k:num(f.k),r:num(f.r)}:{k:0,r:0}],note:'',ad:1});save(view.sid);renderWork();return}
  if(!card)return;const e=x.ex[+card.dataset.i];
+ if(a==='addset'&&card.dataset.rg&&card.dataset.rg.startsWith('0,')){const m=Math.min(e.r1||2,e.s.length),p=e.s[m-1]||{k:0,r:0};e.s.splice(m,0,{k:num(p.k),r:num(p.r)});e.r1=m+1;redrawEx(sid,+card.dataset.i);save(sid);return}
  if(a==='addset'){const p=e.s[e.s.length-1]||{k:0,r:0};e.s.push({k:num(p.k),r:num(p.r)});card.querySelector('.sets').insertAdjacentHTML('beforeend',setRow(e,e.s.length-1,lastEx((sess[card.dataset.sid]||x).c,e.n,card.dataset.sid,(sess[card.dataset.sid]||x).date)));card.querySelector('.exfoot .muted').textContent=`${e.s.length} serij${e.s.length<5?'e':'a'} · volumen`;updEx(card);save(sid);return}
  const r=b.closest('.set');if(!r)return;const j=+r.dataset.j,s=e.s[j];
- if(a==='del'){e.s.splice(j,1);if(!e.s.length)e.s.push({k:0,r:0});const i=+card.dataset.i;card.outerHTML=exCard(x,e,i,sid,card.dataset.who,card.dataset.rg?card.dataset.rg.split(',').map(Number):null);save(sid);updTot();return}
+ if(a==='del'){e.s.splice(j,1);if(!e.s.length)e.s.push({k:0,r:0});if(e.r1>2&&j<e.r1)e.r1--;redrawEx(sid,+card.dataset.i);save(sid);return}
  if(a==='kg+'||a==='kg-'){s.k=Math.max(0,Math.round((num(s.k)+(a==='kg+'?KG:-KG))*100)/100);r.querySelector('[data-f=k]').value=s.k?fin(s.k):''}
  if(a==='r+'||a==='r-'){s.r=Math.max(0,num(s.r)+(a==='r+'?1:-1));r.querySelector('[data-f=r]').value=s.r||''}
  updEx(card);save(sid);
