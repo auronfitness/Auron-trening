@@ -712,7 +712,7 @@ const vjTop=t=>`<div class="vjh"><h2>${esc(t)}</h2><button class="vjc" data-a="v
 function vjDraw(){
  const el=document.getElementById('vj');if(!el)return;const v=vjOf(vjN),li=s=>s.split('\n').filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
  el.innerHTML=`<div class="vjw">${vjTop(vjN)}${v.y?`<div class="vjv${v.s?' up':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.y}?playsinline=1&rel=0" title="Video: ${esc(vjN)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p style="margin:0 0 16px;font-size:14px"><a class="muted" href="${vjUrl(v)}" target="_blank" rel="noopener">Video se ne otvara? Pogledaj na YouTubeu</a></p>`:canVj()?`<p class="vjno">Još nema videa. Dodaj ga ispod.</p>`:''}
- ${v.t?`<h3>Način izvođenja</h3><ol>${li(v.t)}</ol>`:''}${v.g?`<h3 class="bad">Najčešće greške</h3><ul>${li(v.g)}</ul>`:''}${v.t||v.g?'':`<p class="muted">Za ovu vježbu još nema uputa.</p>`}
+ ${v.t?`<h3>Način izvođenja</h3><ol>${li(v.t)}</ol>`:''}${v.g?`<h3 class="bad">Najčešće greške</h3><ul>${li(v.g)}</ul>`:''}${v.t||v.g?`<div class="rule"><b>Disanje:</b> udahni pri spuštanju ili vraćanju utega, izdahni pri naporu.<br><b>Bol:</b> ako osjetiš oštru bol, stani i javi treneru.</div>`:''}${v.t||v.g?'':`<p class="muted">Za ovu vježbu još nema uputa.</p>`}
  ${canVj()?`<button class="btn wide" data-a="vjedit">${v.y?'Uredi video i upute':'Dodaj video ili uredi upute'}</button>`:''}</div>`;
  el.scrollTop=0;
 }
