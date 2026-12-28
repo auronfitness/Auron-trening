@@ -131,6 +131,16 @@ details table{width:100%;border-collapse:collapse;margin-top:6px}details td,deta
 .danger{color:var(--down);font-weight:600;min-height:44px;padding:8px 0}
 input[type=date]{min-height:44px;border-radius:10px;border:0;padding:0 10px;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);color-scheme:dark}
 .empty{color:var(--mute);padding:8px 4px}
+.vjl{display:block;width:100%;text-align:left;padding:7px 0;min-height:38px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}.vjp{color:var(--acc);font-size:13px}
+.vjb{margin:8px 0 2px}
+body.vjon{overflow:hidden}
+#vj{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.vjw{max-width:760px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+.vjh{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 0 12px}
+.vjh h2{flex:1;margin:0;font-size:26px;line-height:1.1}.vjc{width:48px;height:48px;border-radius:12px;border:2px solid var(--line);font-size:20px;flex:none}
+.vjv{aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;margin:0 auto 8px}.vjv.up{aspect-ratio:9/16;height:min(62vh,620px);max-width:100%}.vjv iframe{width:100%;height:100%;border:0;display:block}
+.vjw h3{font-size:21px;margin:14px 0 6px;color:var(--acc)}.vjw h3.bad{color:var(--down)}.vjw ol,.vjw ul{margin:0 0 18px;padding-left:22px;font-size:17px}.vjw li{margin:0 0 8px}
+.vjno{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;color:var(--mute);margin:0 0 12px}
 @media(prefers-reduced-motion:no-preference){.pr .fill{transition:width .3s}}
 </style>
 </head>
@@ -139,6 +149,7 @@ input[type=date]{min-height:44px;border-radius:10px;border:0;padding:0 10px;font
 <main id="app"><p class="empty">Učitavanje…</p></main>
 <div id="barwrap"></div>
 <script src="config.js"></script>
+<script src="vjezbe.js"></script>
 <script>
 {
 const DEF={
@@ -283,7 +294,7 @@ function save(id,now){lsSave();dirty[id]=1;clearTimeout(tm[id]);if(fs)sync('Spre
 function flush(id){
  if(!fs||!ready||!dirty[id])return;dirty[id]=0;
  let p;
- if(id==='cfg'){if(mode!=='trainer')return;ensureToks();const b=fs.batch();b.set(fs.doc('t/'+uid),{clients:clone(cfg.clients),seeded:cfg.seeded||[],pairs:clone(cfg.pairs||[])});for(const k of cfg.clients)b.set(fs.doc('c/'+k.tok),{i:k.id,n:k.name,p:clone(k.plans),a:k.nap||'',z:k.zag||'',o:uid});p=b.commit();for(const k of cfg.clients)subSess(k.tok)}
+ if(id==='cfg'){if(mode!=='trainer')return;ensureToks();const b=fs.batch();b.set(fs.doc('t/'+uid),{clients:clone(cfg.clients),seeded:cfg.seeded||[],pairs:clone(cfg.pairs||[]),vj:clone(cfg.vj||{})});for(const k of cfg.clients)b.set(fs.doc('c/'+k.tok),{i:k.id,n:k.name,p:clone(k.plans),a:k.nap||'',z:k.zag||'',v:clone(cfg.vj||{}),o:uid});p=b.commit();for(const k of cfg.clients)subSess(k.tok)}
  else{const v=sess[id],tok=v?tokOf(v.c):delTok[id];if(!tok)return;const ref=fs.doc('c/'+tok+'/s/'+id);p=v?ref.set(clone(v)):ref.delete()}
  p.then(()=>{if(!Object.values(dirty).some(Boolean))sync('Spremljeno u oblak ✓')},e=>{sync(e&&e.code==='permission-denied'?'Spremanje odbijeno — javi treneru':'Greška pri spremanju, pokušavam ponovno…');if(!(e&&e.code==='permission-denied')){dirty[id]=1;setTimeout(()=>flush(id),5000)}});
 }
@@ -301,7 +312,7 @@ async function startFb(){
  try{await loadSdk();firebase.initializeApp(FBC);fs=firebase.firestore();try{await Promise.race([fs.enablePersistence({synchronizeTabs:true}),new Promise(ok=>setTimeout(ok,3000))])}catch(e){}}catch(e){fs=null;sync('Oblak nije dostupan — spremam na uređaj');render();return}
  if(CTOK){
   mode='client';sess={};cfg=null;ready=true;
-  fs.doc('c/'+CTOK).onSnapshot(d=>{if(!d.exists){if(!d.metadata.fromCache){view={v:'bad'};render()}return}const o=d.data();cfg={clients:[{id:o.i,name:o.n,plans:o.p,nap:o.a||'',zag:o.z||'',tok:CTOK}]};solo=o.i;cur=o.i;soon()},()=>{view={v:'bad'};render()});
+  fs.doc('c/'+CTOK).onSnapshot(d=>{if(!d.exists){if(!d.metadata.fromCache){view={v:'bad'};render()}return}const o=d.data();cfg={clients:[{id:o.i,name:o.n,plans:o.p,nap:o.a||'',zag:o.z||'',tok:CTOK}],vj:o.v||{}};solo=o.i;cur=o.i;soon()},()=>{view={v:'bad'};render()});
   subSess(CTOK);return;
  }
  let authOk=false;setTimeout(()=>{if(!authOk&&view.v!=='work'){mode='login';view={v:'login'};render();const m=document.getElementById('lmsg');if(m)m.textContent='Oblak se sporo javlja. Ako ne prođe, potpuno zatvori Safari i otvori ponovo.'}},8000);
@@ -310,7 +321,7 @@ async function startFb(){
   uid=u.uid;me=u.email||'';mode='trainer';solo=null;if(view.v==='login'){view={v:'home'};const ae=document.activeElement;if(ae&&ae.blur)ae.blur();render()}sync('Povezujem…');
   fs.doc('t/'+uid).onSnapshot(d=>{
    if(!d.exists){if(d.metadata.fromCache)return;ready=true;ensureToks();save('cfg',true);for(const id in sess)if(sess[id].kind==='s')save(id,true);return}
-   if(!dirty.cfg){const dd=d.data();cfg={pairs:clone(dd.pairs||[]),clients:clone(dd.clients||[]),seeded:dd.seeded||(dd.clients||[]).some(k=>k.id==='mia')?(dd.seeded||['mia']):[]};const before=JSON.stringify(cfg);clients();if(ensureToks()||JSON.stringify(cfg)!==before){ready=true;save('cfg',true)}}
+   if(!dirty.cfg){const dd=d.data();cfg={vj:clone(dd.vj||(cfg&&cfg.vj)||{}),pairs:clone(dd.pairs||[]),clients:clone(dd.clients||[]),seeded:dd.seeded||(dd.clients||[]).some(k=>k.id==='mia')?(dd.seeded||['mia']):[]};const before=JSON.stringify(cfg);clients();if(ensureToks()||JSON.stringify(cfg)!==before){ready=true;save('cfg',true)}}
    if(!ready){ready=true;for(const id in dirty)flush(id)}
    for(const k of cfg.clients)if(k.tok)subSess(k.tok);soon();
   });
@@ -337,6 +348,7 @@ function render(){
  if(view.v==='pair')return renderPair();
  if(view.v==='prog')return renderProg();
  if(view.v==='edit')return renderEdit();
+ if(view.v==='lib')return renderLib();
  if(view.v==='login')return renderLogin();
  if(view.v==='bad')return renderBad();
  renderHome();
@@ -374,9 +386,10 @@ function renderHome(){
   const ls=list(c.id,k);const open=ls.find(s=>s.date===t);
   const l=ls.find(s=>!s.abs);
   return `<section class="card plan"><h2>${esc(p.l)}</h2><div class="meta">${esc(p.dan||'')}${l?` · zadnji put ${fD(l.date)}, ${fmt(sVol(l))} kg`:' · još nije odrađen'}</div>${(()=>{const dd=ls.filter(s=>!s.abs).slice(0,12).map(s=>fD(s.date));return dd.length?`<div class="dates">Odrađeno: ${dd.join(' · ')}${ls.filter(s=>!s.abs).length>12?' …':''}</div>`:''})()}
-  ${(()=>{const xs=planNames(c.id,k);return xs.length?`<ol>${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:`<p class="meta" style="margin:0 0 12px">Prazan trening. Klikni „Započni trening” i dodaj vježbe dolje pod „Dodaj vježbu u ovaj trening”. Idući put ih dobiješ automatski.</p>`})()}
+  ${(()=>{const xs=planNames(c.id,k);return xs.length?`<ol>${xs.map(x=>`<li><button class="vjl" data-a="vj" data-n="${esc(x)}">${esc(x)}${vjOf(x).y?' <span class="vjp">▶</span>':''}</button></li>`).join('')}</ol>`:`<p class="meta" style="margin:0 0 12px">Prazan trening. Klikni „Započni trening” i dodaj vježbe dolje pod „Dodaj vježbu u ovaj trening”. Idući put ih dobiješ automatski.</p>`})()}
   <div class="btns"><button class="btn" data-a="start" data-d="${esc(k)}">${open?'Nastavi današnji':'Započni trening'}</button>${solo?'':`<button class="btn ghost" data-a="edit" data-d="${esc(k)}">Uredi vježbe</button>`}</div></section>`}).join('')
  +(()=>{const cs=cycles(c.id),n=cs.length?cs[cs.length-1].length:0;return `<button class="btn ghost wide" data-a="prog">${n===12?'Ciklus od 12 treninga gotov — pogledaj napredak':`Napredak · ciklus ${n}/12 treninga`}</button>`})()
+ +(canVj()?(()=>{const g=vjGroups();return `<button class="btn ghost wide" style="margin-top:8px" data-a="lib">Videi i upute · snimljeno ${g.filter(x=>x.y).length}/${g.length}</button>`})():'')
  +(mode==='client'?`<p class="muted" style="font-size:14px;margin:16px 4px">Tvoji treninzi se automatski spremaju i trener ih vidi.</p>`
  :solo?`<h2 class="sect">Pošalji treneru</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">Nakon treninga pošalji svoje treninge treneru (WhatsApp, mail…). Podaci se čuvaju samo na ovom mobitelu.</p><button class="btn wide" data-a="send">Pošalji treninge treneru</button><p id="impmsg" class="muted" style="font-size:14px;margin:8px 0 0"></p></div>`
  :`<h2 class="sect">Link za klijenta · ${esc(c.name)}</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">${mode==='trainer'?`Pošalji ovaj link klijentu (${esc(c.name)}). Na svom mobitelu vidi samo svoj plan, a ti njegove treninge vidiš ovdje čim ih upiše. Promjene plana dobiva automatski.`:`${esc(c.name)} otvori ovaj link na svom mobitelu. Treninge ti šalje tipkom „Pošalji treneru”, a ti ih uvezeš dolje. Ako promijeniš plan, pošalji novi link.`}</p><div class="field"><input id="klink" readonly value="${esc(location.origin+location.pathname+(mode==='trainer'&&c.tok?'?c='+c.tok:'?k='+b64e({i:c.id,n:c.name,p:c.plans})))}"><button class="btn" data-a="copylink">Kopiraj</button></div></div>`+`<h2 class="sect">Sigurnosna kopija</h2><div class="card"><p class="muted" style="margin:0 0 10px;font-size:15px">Podaci se čuvaju samo u ovom pregledniku na ovom uređaju. Povremeno preuzmi kopiju (npr. jednom tjedno) da ništa ne izgubiš.</p><div class="btns"><button class="btn" data-a="exp">Preuzmi kopiju</button><label class="btn ghost" style="margin:0;display:flex;align-items:center;justify-content:center">Uvezi od klijenta / iz kopije<input type="file" id="imp" accept=".json,application/json" hidden></label></div><p id="impmsg" class="muted" style="font-size:14px;margin:8px 0 0"></p>${mode==='trainer'?`<p class="muted" style="font-size:13px;margin:10px 0 0">Prijavljen: ${esc(me)} · <button class="muted" style="font-size:13px;text-decoration:underline;min-height:32px" data-a="logout">Odjava</button> · <button class="muted" style="font-size:13px;text-decoration:underline;min-height:32px" data-a="chmail">Promijeni email</button></p><div id="chm" hidden><div class="field"><input id="nm" type="email" autocomplete="email" placeholder="Novi email"><button class="btn" data-a="chmail2">Pošalji</button></div><p id="chmsg" class="muted" style="font-size:13px;margin:6px 0 0"></p></div>`:''}</div>`)+`<h2 class="sect">Povijest · ${esc(c.name)}</h2><div class="card hist">${all.length?all.slice(0,30).map(s=>`<button data-a="open" data-id="${esc(s.id)}"><span><span class="d">${fDY(s.date)}</span><br><span class="m">${esc((c.plans[s.d]||{}).l||s.d)} · ${s.abs?'nije došao':(s.ex||[]).reduce((a,e)=>a+(e.s||[]).filter(x=>num(x.r)).length,0)+' serija'}${s.pr?' · u paru':''}</span></span><span class="v">${s.abs?'✗':fmt(sVol(s))+' kg'}</span></button>`).join(''):'<p class="empty">Još nema spremljenih treninga. Započni prvi iznad.</p>'}</div>`+(solo&&mode!=='client'?`<p style="text-align:center;margin-top:24px"><button class="muted" style="font-size:13px;min-height:44px" data-a="trainer">Trener? Prikaži sve klijente</button></p>`:'');
@@ -421,6 +434,7 @@ function setRow(e,j,l){
 function exCard(x,e,i,sid,who,rg){
  sid=sid||view.sid;const ra=rg?rg[0]:0,rb=rg?rg[1]:999;const l=lastEx(x.c,e.n,sid,x.date);
  return `<section class="card ex" data-i="${i}" data-sid="${esc(sid)}"${rg?` data-rg="${rg.join(',')}"`:''}${who?` data-who="${esc(who)}"`:''}>${who?`<div class="who">${esc(who)}</div>`:''}<h3>${esc(e.n)}</h3>
+ ${rg&&ra>0?'':`<button class="rtb vjb" data-a="vj" data-n="${esc(e.n)}">${vjOf(e.n).y?'▶ Video i upute':'ⓘ Kako se izvodi'}</button>`}
  <div class="last">${l?`Prošli put (${fD(l.s.date)}): ${esc(setsTxt(l.e))} — ${fmt(exVol(l.e))} kg`:(e.s.length>1&&e.s.some(z=>num(z.k))?'Prvi put — početne kilaže iz plana. Ako je lako ili teško, promijeni s − / +.':'Prvi put — nema prošlog unosa')}</div>${rg&&ra>0?'':hint(l)}
  <div class="heads"><span></span><span>kg</span><span>ponavljanja</span><span></span></div>
  <div class="sets">${e.s.map((s,j)=>j>=ra&&j<rb?setRow(e,j,l):'').join('')}</div>
@@ -663,12 +677,79 @@ function drawCyc(){
  svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=()=>{tip.style.display='none';hx.setAttribute('visibility','hidden')};
 }
 
+/* ---------- video i upute ---------- */
+// cfg.vj[id]={y:YouTube id, s:1 ako je uspravan, t:izvođenje, g:greške}. Prazno polje = tekst iz vjezbe.js.
+const vjNorm=n=>String(n||'').normalize('NFC').toLowerCase().replace(/[*\s]+/g,' ').trim();
+const vjFind=n=>{const q=vjNorm(n);return (window.VJEZBE||[]).find(v=>v[2].test(q))};
+function vjOf(n){
+ const d=vjFind(n),id=d?d[0]:'x '+vjNorm(n),o=(cfg&&cfg.vj&&cfg.vj[id])||{};
+ return {id,name:d?d[1]:n,t:o.t||(d?d[3].join('\n'):''),g:o.g||(d?d[4].join('\n'):''),y:/^[\w-]{11}$/.test(o.y||'')?o.y:'',s:o.s?1:0};
+}
+const canVj=()=>mode==='trainer';
+// Vježbe iz svih planova; inačice iste vježbe (npr. „Lat pulldown *”) dijele jedan video.
+function vjGroups(){
+ const m=new Map();for(const k of clients())for(const d in k.plans)for(const n of k.plans[d].x){const v=vjOf(n);if(!m.has(v.id))m.set(v.id,{...v,n,c:new Set()});m.get(v.id).c.add(k.name)}
+ return [...m.values()].sort((a,b)=>(a.y?1:0)-(b.y?1:0)||b.c.size-a.c.size||a.name.localeCompare(b.name,'hr'));
+}
+function ytParse(s){
+ s=String(s||'').trim();const m=s.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:[^#\s]*&)?v=))([\w-]{11})(?![\w-])/i);
+ return m?{y:m[1],s:/\/shorts\//i.test(s)?1:0}:null;
+}
+const vjUrl=v=>v.y?'https://www.youtube.com/'+(v.s?'shorts/':'watch?v=')+v.y:'';
+let vjN=null;
+function vjOpen(n){
+ vjN=n;let el=document.getElementById('vj');
+ if(!el){el=document.createElement('div');el.id='vj';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Upute za vježbu');document.body.append(el);document.body.classList.add('vjon');try{history.pushState({vj:1},'')}catch(e){}}
+ vjDraw();
+}
+function vjClose(pop){
+ const el=document.getElementById('vj');if(!el)return;el.remove();document.body.classList.remove('vjon');vjN=null;
+ if(!pop&&history.state&&history.state.vj)history.back();
+}
+window.addEventListener('popstate',()=>vjClose(true));
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')vjClose()});
+const vjTop=t=>`<div class="vjh"><h2>${esc(t)}</h2><button class="vjc" data-a="vjx" aria-label="Zatvori">✕</button></div>`;
+function vjDraw(){
+ const el=document.getElementById('vj');if(!el)return;const v=vjOf(vjN),li=s=>s.split('\n').filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('');
+ el.innerHTML=`<div class="vjw">${vjTop(vjN)}${v.y?`<div class="vjv${v.s?' up':''}"><iframe src="https://www.youtube-nocookie.com/embed/${v.y}?playsinline=1&rel=0" title="Video: ${esc(vjN)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><p style="margin:0 0 16px;font-size:14px"><a class="muted" href="${vjUrl(v)}" target="_blank" rel="noopener">Video se ne otvara? Pogledaj na YouTubeu</a></p>`:canVj()?`<p class="vjno">Još nema videa. Dodaj ga ispod.</p>`:''}
+ ${v.t?`<h3>Način izvođenja</h3><ol>${li(v.t)}</ol>`:''}${v.g?`<h3 class="bad">Najčešće greške</h3><ul>${li(v.g)}</ul>`:''}${v.t||v.g?'':`<p class="muted">Za ovu vježbu još nema uputa.</p>`}
+ ${canVj()?`<button class="btn wide" data-a="vjedit">${v.y?'Uredi video i upute':'Dodaj video ili uredi upute'}</button>`:''}</div>`;
+ el.scrollTop=0;
+}
+function vjEdit(){
+ const el=document.getElementById('vj');if(!el||!canVj())return;const v=vjOf(vjN);
+ el.innerHTML=`<div class="vjw">${vjTop('Uredi: '+v.name)}<label for="vjy">Link videa s YouTubea</label><div class="field"><input id="vjy" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://youtube.com/shorts/…" value="${esc(vjUrl(v))}"></div><p class="muted" style="font-size:14px;margin:6px 0 12px">Video na YouTubeu mora biti „Unlisted” (vidi ga samo tko ima link). Privatan video klijenti ne mogu otvoriti.</p>
+ <label for="vjt">Način izvođenja (svaka stavka u novi red)</label><textarea id="vjt" style="min-height:190px">${esc(v.t)}</textarea><label for="vjg">Najčešće greške (svaka stavka u novi red)</label><textarea id="vjg" style="min-height:140px">${esc(v.g)}</textarea>
+ <p class="muted" style="font-size:14px;margin:6px 0">Promjena vrijedi za sve klijente koji imaju ovu vježbu. Ako polje ostaviš prazno, vraća se početni tekst.</p><p id="vjm" role="alert" style="color:var(--down);margin:6px 0"></p><div class="btns"><button class="btn" data-a="vjsave">Spremi</button><button class="btn ghost" data-a="vjback">Odustani</button></div></div>`;
+ el.scrollTop=0;
+}
+function vjSave(){
+ if(!canVj())return;const g=id=>document.getElementById(id).value.trim(),ls=s=>s.split('\n').map(x=>x.trim()).filter(Boolean).join('\n');
+ const url=g('vjy'),y=url?ytParse(url):{};
+ if(!y){document.getElementById('vjm').textContent='Ovo nije YouTube link. U YouTubeu otvori video, stisni Podijeli i Kopiraj link.';return}
+ const d=vjFind(vjN),id=vjOf(vjN).id,o={...y},t=ls(g('vjt')),e=ls(g('vjg'));if(!o.s)delete o.s;
+ if(t&&!(d&&t===d[3].join('\n')))o.t=t;if(e&&!(d&&e===d[4].join('\n')))o.g=e;
+ ensureCfg();cfg.vj=cfg.vj||{};if(Object.keys(o).length)cfg.vj[id]=o;else delete cfg.vj[id];
+ save('cfg',true);const sy=window.scrollY;render();window.scrollTo(0,sy);vjDraw();
+}
+function renderLib(){
+ const g=vjGroups(),n=g.filter(x=>x.y).length;
+ head('Videi i upute',`Snimljeno ${n} od ${g.length} · <span id="sync">${esc(syncTxt)}</span>`,true);barwrap.innerHTML='';
+ app.innerHTML=`<div class="rule"><b>Kako dodati video</b><br>1. Snimi vježbu mobitelom i objavi je u aplikaciji YouTube kao „Unlisted”.<br>2. Na YouTubeu stisni Podijeli, pa Kopiraj link.<br>3. Ovdje dodirni vježbu, stisni „Dodaj video” i zalijepi link.</div><div class="card hist">${g.map(x=>`<button data-a="vj" data-n="${esc(x.n)}"><span><span class="d">${esc(x.name)}</span><br><span class="m">${x.c.size} ${x.c.size%10===1&&x.c.size%100!==11?'klijent':'klijenata'}</span></span><span class="m" style="white-space:nowrap;flex:none;${x.y?'color:var(--up)':''}">${x.y?'▶ ima video':'nema videa'}</span></button>`).join('')}</div>`;
+}
+
 /* ---------- events ---------- */
 function go(v){view=v;render();window.scrollTo(0,0)}
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='rt'||a==='rtp'||a==='rtx')return rtAct(a,b);
  if(a!=='delsess'&&armed){armed=null;const d=document.querySelector('[data-a=delsess]');if(d)d.textContent='Obriši ovaj trening'}
+ if(a==='vj')return vjOpen(b.dataset.n);
+ if(a==='vjx')return vjClose();
+ if(a==='vjedit')return vjEdit();
+ if(a==='vjback')return vjDraw();
+ if(a==='vjsave')return vjSave();
+ if(a==='lib')return go({v:'lib'});
  if(a==='home')return go({v:mode==='login'?'login':'home'});
  if(a==='login'||a==='signup'){const em=document.getElementById('lem').value.trim(),pw=document.getElementById('lpw').value,m=document.getElementById('lmsg');if(!em||pw.length<6){m.textContent='Upiši email i lozinku od najmanje 6 znakova.';return}m.textContent='Prijavljujem…';setTimeout(()=>{if(m.isConnected&&m.textContent==='Prijavljujem…')m.textContent='Nema odgovora. Provjeri email (npr. @gmail.com) i internet, zatim potpuno zatvori Safari i probaj ponovo.'},15000);const au=firebase.auth();(a==='login'?au.signInWithEmailAndPassword(em,pw):au.createUserWithEmailAndPassword(em,pw)).catch(e=>{const c=(e&&e.code)||'';m.textContent=/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)?'Pogrešan email ili lozinka. Ako još nemaš račun, klikni „Napravi račun”.':/email-already-in-use/.test(c)?'Taj email već ima račun — klikni „Prijava”.':/operation-not-allowed/.test(c)?'U Firebaseu još nije uključena prijava emailom (Authentication → Sign-in method → Email/Password).':/weak-password/.test(c)?'Lozinka je preslaba (najmanje 6 znakova).':/invalid-email/.test(c)?'Email nije ispravan.':/network/.test(c)?'Nema interneta.':'Prijava nije uspjela: '+c});return}
  if(a==='reset'){const em=document.getElementById('lem').value.trim(),m=document.getElementById('lmsg');if(!/^\S+@\S+\.\S+$/.test(em)){m.textContent='Upiši svoj email gore pa ponovo stisni „Zaboravljena lozinka?”.';document.getElementById('lem').focus();return}m.textContent='Šaljem…';
