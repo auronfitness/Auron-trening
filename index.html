@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Auron Trening</title>
 <meta name="theme-color" content="#111111">
-<link rel="manifest" href="manifest.json">
+<script>
+// Klijentov link (?c= ili ?k=): manifest bez start_url, pa instalirana ikona otvara baš taj link, a ne trenersku aplikaciju
+document.write('<link rel="manifest" href="'+(/[?&][ck]=/.test(location.search)?'manifest-klijent.json':'manifest.json')+'">');
+</script>
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -283,7 +286,9 @@ function lastEx(cid,name,exceptId,before){
 
 /* ---------- storage ---------- */
 const FBC=window.FB_CONFIG||null,CTOK=new URLSearchParams(location.search).get('c');
-let fs=null,uid=null,ready=false,mode='local',me=null;const tm={},dirty={},delTok={},subs={};
+let sdkFail=false,fs=null,uid=null,ready=false,mode='local',me=null;const tm={},dirty={},delTok={},subs={};
+// Bez prijave i bez podataka na uređaju ne prikazuj ugrađene planove klijenata
+const NODATA=!!FBC&&!CTOK&&!cfg;
 if(CTOK&&FBC){mode='client';cfg=null;sess={}}
 let syncTxt='Spremljeno na ovom uređaju';const sync=t=>{syncTxt=t;const el=document.getElementById('sync');if(el)el.textContent=t};
 function lsSave(){if(mode==='client')return;try{localStorage.setItem('trening-v1',JSON.stringify({cfg,sess}));localStorage.setItem('trening-sync',JSON.stringify([...synced]))}catch(e){}}
@@ -309,7 +314,7 @@ function subSess(tok){
 }
 function loadSdk(){const f=n=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='vendor/firebase-'+n+'-compat.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)});return f('app').then(()=>Promise.all([f('auth'),f('firestore')]))}
 async function startFb(){
- try{await loadSdk();firebase.initializeApp(FBC);fs=firebase.firestore();try{await Promise.race([fs.enablePersistence({synchronizeTabs:true}),new Promise(ok=>setTimeout(ok,3000))])}catch(e){}}catch(e){fs=null;sync('Oblak nije dostupan — spremam na uređaj');render();return}
+ try{await loadSdk();firebase.initializeApp(FBC);fs=firebase.firestore();try{await Promise.race([fs.enablePersistence({synchronizeTabs:true}),new Promise(ok=>setTimeout(ok,3000))])}catch(e){}}catch(e){fs=null;sdkFail=true;sync('Oblak nije dostupan — spremam na uređaj');render();return}
  if(CTOK){
   mode='client';sess={};cfg=null;ready=true;
   fs.doc('c/'+CTOK).onSnapshot(d=>{if(!d.exists){if(!d.metadata.fromCache){view={v:'bad'};render()}return}const o=d.data();cfg={clients:[{id:o.i,name:o.n,plans:o.p,nap:o.a||'',zag:o.z||'',tok:CTOK}],vj:o.v||{}};solo=o.i;cur=o.i;soon()},()=>{view={v:'bad'};render()});
@@ -343,6 +348,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function render(){
  armed=null;wlSet(view.v==='work'||view.v==='pwork'||!!RT.end);
  if(mode==='client'&&!cfg&&view.v!=='bad'){head('Auron Trening','');barwrap.innerHTML='';app.innerHTML='<p class="empty">Učitavanje…</p>';return}
+ if(mode==='local'&&NODATA){head('Auron Trening','');barwrap.innerHTML='';app.innerHTML=`<p class="empty">${sdkFail?'Nema veze s oblakom. Provjeri internet i otvori ponovno.':'Učitavanje…'}</p>`;return}
  if(view.v==='work')return renderWork();
  if(view.v==='pwork')return renderPwork();
  if(view.v==='pair')return renderPair();
