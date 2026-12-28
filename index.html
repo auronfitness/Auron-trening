@@ -583,12 +583,45 @@ function renderProg(){
  barwrap.innerHTML='';
  const ss=list(c.id).filter(s=>!s.abs).slice().reverse();
  const names=[];ss.forEach(s=>(s.ex||[]).forEach(e=>{if(!names.includes(e.n)&&exVol(e))names.push(e.n)}));
- app.innerHTML=chips()+`<div id="newcl"></div>`+rmCard(ss)+cycleCard(c)+`<h2 class="sect">Volumen po vježbama</h2>`+(names.length?names.map(n=>{
+ app.innerHTML=chips()+`<div id="newcl"></div>`+pdfCard(c)+rmCard(ss)+cycleCard(c)+`<h2 class="sect">Volumen po vježbama</h2>`+(names.length?names.map(n=>{
   const rows=ss.map(s=>({s,e:(s.ex||[]).find(e=>e.n===n)})).filter(r=>r.e&&exVol(r.e)).slice(-8);
   const mx=Math.max(...rows.map(r=>exVol(r.e)));
   const f=rows[0],la=rows[rows.length-1];const d=rows.length>1?exVol(la.e)-exVol(f.e):0;
   return `<section class="card prog"><h3>${esc(n)}</h3>${rows.length>1?`<p class="last" style="margin:-4px 0 10px">Od ${fD(f.s.date)}: ${delta(exVol(la.e),exVol(f.e))||'bez promjene'}</p>`:''}${rows.map((r,k)=>{const top=Math.max(...r.e.s.map(s=>num(s.k)));return `<div class="pr"><span>${fD(r.s.date)}</span><div class="track"><div class="fill${k===rows.length-1?' lastone':''}" style="width:${Math.max(4,exVol(r.e)/mx*100).toFixed(1)}%"></div></div><span class="val">${fmt(exVol(r.e))}</span><span class="top">${esc(setsTxt(r.e))}${top?` · max ${fin(top)} kg`:''}</span></div>`}).join('')}</section>`}).join(''):'<p class="empty">Nema još podataka. Napredak se pojavljuje nakon prvog upisanog treninga.</p>');
  drawCyc();drawRm();ro.disconnect();const sv=document.getElementById('cyc');if(sv)ro.observe(sv);const sr=document.getElementById('rm');if(sr)ro.observe(sr);
+}
+/* ---------- PDF izvještaj ---------- */
+const pdfDone=s=>!s.abs&&(s.ex||[]).some(e=>(e.s||[]).some(x=>num(x.r)));
+function pdfCard(c){
+ const cs=cycles(c.id);if(!cs.some(x=>x.some(pdfDone)))return '';
+ pdfLoad().catch(()=>{});
+ return `<section class="card cyc"><h3>Izvještaj u PDF-u</h3><p class="when">Volumen, napredak po vježbama i popis treninga, spremno za slanje ili ispis.</p>${cs.length>1?`<label for="pdfr" class="muted" style="font-weight:600;font-size:14px">Razdoblje</label><div class="field" style="margin:4px 0 12px"><select id="pdfr" style="flex:1;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);padding:0 10px;font:16px Barlow,sans-serif"><option value="">Od početka</option>${cs.map((x,i)=>`<option value="${i}"${view.pr===String(i)?' selected':''}>Ciklus ${i+1} (${fD(x[0].date)} – ${fD(x[x.length-1].date)})</option>`).join('')}</select></div>`:''}<button class="btn wide" data-a="pdf">Izvezi napredak u PDF</button><p id="pdfmsg" class="muted" role="status" style="font-size:14px;margin:8px 0 0"></p></section>`;
+}
+let pdfP=null;
+function pdfLoad(){
+ if(!pdfP){const f=u=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=()=>{sc.remove();no(new Error('load'))};document.head.append(sc)});
+  pdfP=Promise.all(['vendor/jspdf.umd.min.js','izvoz-podaci.js','izvoz.js'].map(f));pdfP.catch(()=>{pdfP=null})}
+ return pdfP;
+}
+const pdfMsg=t=>{const m=document.getElementById('pdfmsg');if(m)m.textContent=t};
+async function pdfGo(){
+ const c=client(),cs=cycles(c.id),i=view.pr;
+ pdfMsg('Pripremam PDF…');
+ try{await pdfLoad()}catch(e){pdfMsg('PDF se nije učitao. Provjeri internet i probaj ponovo.');return}
+ let file;
+ try{
+  const one=i&&cs[+i],ss=(one||cs.flat()).filter(pdfDone);if(!ss.length){pdfMsg('U ovom razdoblju nema upisanih serija.');return}
+  const blob=window.auronPdf({ime:c.name,opseg:one?'Ciklus '+(+i+1):'',danas:today(),ss,plans:c.plans},{num,fmt,fin,fD,fDY,exVol,sVol,bestSet,nice});
+  const nm=c.name.replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase();
+  file=new File([blob],'auron-napredak-'+(nm?nm+'-':'')+today()+'.pdf',{type:'application/pdf'});
+ }catch(e){console.error(e);pdfMsg('Izrada PDF-a nije uspjela. Osvježi stranicu i probaj ponovo.');return}
+ // Mobitel: izbornik za dijeljenje (Spremi u Datoteke, WhatsApp, ispis). Računalo: obično preuzimanje.
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file]});pdfMsg('Gotovo.')}
+  catch(e){pdfMsg(e&&e.name==='AbortError'?'':'PDF je spreman. Dodirni tipku još jednom za spremanje ili slanje.')}
+  return}
+ const u=URL.createObjectURL(file),l=document.createElement('a');l.href=u;l.download=file.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ pdfMsg('PDF je preuzet.');
 }
 function renderEdit(){
  const c=client(),p=c.plans[view.d];
@@ -765,6 +798,7 @@ document.addEventListener('click',ev=>{
   const u=URL.createObjectURL(file);const l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);m.textContent='Datoteka je preuzeta. Pošalji je treneru (WhatsApp, mail).';return}
  if(a==='exp'){const blob=new Blob([JSON.stringify({app:'auron-trening',v:1,cfg,sess},null,1)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='auron-trening-'+today()+'.json';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
  if(a==='prog')return go({v:'prog'});
+ if(a==='pdf')return pdfGo();
  if(a==='cy'){view.cy=+b.dataset.i;return render()}
  if(a==='cl'){cur=b.dataset.id;try{localStorage.setItem('trening-klijent',cur)}catch(e){}return render()}
  if(a==='newcl'){document.getElementById('newcl').innerHTML=`<div class="card"><label for="ncn">Ime klijenta</label><p class="muted" style="font-size:14px;margin:0">Dobiva kopiju plana od ${esc(client().name)}, koju onda možeš urediti.</p><div class="field"><input id="ncn" autocomplete="off"><button class="btn" data-a="addcl">Dodaj</button></div></div>`;return document.getElementById('ncn').focus()}
@@ -801,7 +835,7 @@ document.addEventListener('input',ev=>{
  if(f==='note'){e.note=t.value;save(sid);return}
  const s=e.s[+t.closest('.set').dataset.j];s[f]=num(t.value);updEx(card);save(sid);
 });
-document.addEventListener('change',async ev=>{if(ev.target.id==='rxs'){view.rx=ev.target.value;return render()}if(ev.target.id!=='imp')return;const f=ev.target.files[0];if(!f)return;const m=document.getElementById('impmsg');try{const o=JSON.parse(await f.text());if(!o||o.app!=='auron-trening'||typeof o.sess!=='object')throw 0;const n=Object.keys(o.sess).filter(k=>!sess[k]).length;Object.assign(sess,o.sess);if(o.cfg&&o.cfg.clients){ensureCfg();for(const k of o.cfg.clients)if(!cfg.clients.find(x=>x.id===k.id))cfg.clients.push(k)}lsSave();render();const mm=document.getElementById('impmsg');if(mm)mm.textContent='Vraćeno: '+n+' novih treninga.'}catch(e){m.textContent='Ova datoteka nije kopija iz Auron Treninga.'}});
+document.addEventListener('change',async ev=>{if(ev.target.id==='rxs'){view.rx=ev.target.value;return render()}if(ev.target.id==='pdfr'){view.pr=ev.target.value;return pdfMsg('')}if(ev.target.id!=='imp')return;const f=ev.target.files[0];if(!f)return;const m=document.getElementById('impmsg');try{const o=JSON.parse(await f.text());if(!o||o.app!=='auron-trening'||typeof o.sess!=='object')throw 0;const n=Object.keys(o.sess).filter(k=>!sess[k]).length;Object.assign(sess,o.sess);if(o.cfg&&o.cfg.clients){ensureCfg();for(const k of o.cfg.clients)if(!cfg.clients.find(x=>x.id===k.id))cfg.clients.push(k)}lsSave();render();const mm=document.getElementById('impmsg');if(mm)mm.textContent='Vraćeno: '+n+' novih treninga.'}catch(e){m.textContent='Ova datoteka nije kopija iz Auron Treninga.'}});
 // iOS: kad se otvori tipkovnica, traka s odmorom "odluta" s dna i zapne na krivom mjestu
 const isTyp=t=>t&&t.matches&&t.matches('input:not([type=button]):not([type=checkbox]):not([type=date]),textarea');
 document.addEventListener('focusin',ev=>{if(isTyp(ev.target))document.body.classList.add('kb')});
