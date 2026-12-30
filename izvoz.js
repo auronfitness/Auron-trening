@@ -8,7 +8,7 @@ window.auronPdf=function(d,h){
  doc.addFileToVFS('ss.ttf',A.ss);doc.addFont('ss.ttf','Saira','bold');
  const INK='#1a1a1a',MUTE='#5f6163',LINE='#d9dadb',GOLD='#a89d45',UP='#2e7d32',DOWN='#b23c22';
  const L=16,R=194,W=R-L,BOT=278;
- const COL={A:'#8f8430',B:'#2f74bd',C:'#c75a28',D:'#7a4fa3',E:'#008b74'},col=k=>COL[k]||'#6b6d70';
+ const COL={A:'#8f8430',B:'#2f74bd',C:'#c75a28',D:'#7a4fa3',E:'#008b74',G:'#8f8430',N:'#2f74bd'},col=k=>COL[k]||'#6b6d70';
  const cl=s=>String(s??'').normalize('NFC').replace(/[^\u0020-\u007e\u00a0-\u017f\u2013\u2014\u2018-\u201e\u2022\u2026\u2212\u2248]/g,'').replace(/\s+/g,' ').trim();
  const F=(f,st,sz,c)=>{doc.setFont(f,st);doc.setFontSize(sz);doc.setTextColor(c||INK)};
  const T=(s,x,y,o)=>doc.text(String(s),x,y,o);
